@@ -3,1158 +3,1192 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CongoCTF 2026 — Guide Interactif des Préliminaires & Panorama Afrique</title>
+<title>CTF ANSSI Congo — Épreuve de Préqualification 2026 (Équipe Arc)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<!-- Chosen Palette: Warm Stone & Calm Sage-Amber (Background: #FAF8F5, Cards: #FFFFFF, Borders: #E7E2D8, Primary Text: #1E293B, Primary Accent: #0F766E, Secondary Accent: #B45309) -->
-<!-- Application Structure Plan: L'application est structurée en 4 espaces fonctionnels accessibles via une navigation fixe et fluide : (1) "Cockpit & Règles" qui synthétise les paramètres critiques du CongoCTF 2026 (120 min, 40 qualifiés, plafond de 10 essais, vigilance calendaire et anti-leurres) avec un simulateur interactif des 4 phases de gestion du temps sur 120 minutes ; (2) "Panorama Afrique 2026" combinant visualisations Chart.js (comparaison des compétitions africaines 2026 et répartition des domaines techniques) et explorateur filtrable des 10 événements majeurs ; (3) "Arsenal Crypto & Reverse" transformant les 20 profils d'épreuves (C1-C10, R1-R10) et les retours d'expérience 2026 (ASCWG, Securinets, CyberTalents) en matrice filtrable par domaine, difficulté et recherche instantanée ; (4) "QCM & Checklist" proposant un entraînement interactif sur les 5 blocs théoriques ainsi qu'une liste de contrôle opérationnelle avant l'épreuve. Cette architecture non-linéaire privilégie la rapidité de consultation pendant la préparation de l'équipe Arc et le jour J. -->
-<!-- Visualization & Content Choices: 1. KPI & Règles Critiques -> Informer -> Cartes métriques + Alerte interactive -> Lecture immédiate -> Clarté sur les contraintes éliminatoires (HTML/Tailwind/JS). 2. Chronomètre Tactique 120 min -> Organiser/Planifier -> Timeline interactive des 4 séquences d'équipe -> Clic sur phase / simulateur -> Aide à répartir les rôles sur 2h (HTML/Tailwind/JS). 3. Graphique des Compétitions Africaines 2026 -> Comparer -> Bar Chart horizontal (durée vs participants) -> Bascule de métrique -> Compare visuellement les formats africains (Chart.js Canvas). 4. Répartition des Domaines Techniques 2026 -> Informer/Comparer -> Doughnut Chart -> Survol détaillé -> Montre la prépondérance Crypto/Reverse/Web (Chart.js Canvas). 5. Matrices C1-C10 & R1-R10 -> Organiser/Rechercher -> Grille filtrable avec badges de niveau -> Filtres domaine/difficulté + recherche -> Accès rapide aux commandes et alertes anti-leurres (HTML/Tailwind/JS). 6. Quiz & Checklist -> Engager/Vérifier -> QCM interactif avec score + cases à cocher -> Validation instantanée -> Ancrage actif des notions (HTML/Tailwind/JS). -->
+<!-- Chosen Palette: Warm Stone & Institutional Congo-Teal (Background: #F7F5F0, Cards: #FFFFFF, Borders: #E2DDD2, Primary Accent: #0F766E, Secondary Accent: #B45309, Text: #1E293B) -->
+<!-- Application Structure Plan: L'application adopte l'architecture d'un véritable portail d'épreuve préliminaire inspiré de ctf.anssi.cg pour l'équipe Arc : (1) En-tête institutionnel avec statut de session, barre de progression des points, compteur de soumissions globales et chronomètre réel de 120 minutes non-pausable ; (2) Onglet "1. Questionnaire QCM" proposant une épreuve théorique complète de 12 questions couvrant les 5 blocs du programme (Codage/Endianness, Crypto symétrique/Hash, RSA/ECC, Structure ELF/PE, Assembleur/Frida/GDB) avec navigation par question, verrouillage ou validation finale et correction détaillée après soumission ; (3) Onglet "2. Mini-Challenges (Flags)" offrant 8 véritables épreuves pratiques de Cryptographie et Reverse Engineering avec fichiers/artefacts téléchargeables, indices progressifs, simulateur de console/analyse et champ de soumission CONGO{...} soumis à la règle officielle des 10 essais maximum par challenge (incluant des pièges à faux flags) ; (4) Onglet "3. Bonus Expert" pour le défi de départage des ex-aequo ; (5) Onglet "4. Scoreboard & Bilan" affichant le classement dynamique face aux autres équipes congolaises, le graphique de performance par domaine (Chart.js) et le verdict de qualification dans le Top 40. -->
+<!-- Visualization & Content Choices: 1. Chronomètre & Barre d'état session -> Informer/Contrôler -> Compteur 120:00 + jauge de score -> Temps réel JS -> Reproduit la pression réelle de la fenêtre 20h00-22h00 WAT. 2. Épreuve QCM 12 questions -> Évaluer -> Formulaire interactif avec grille de navigation 1..12 et soumission globale -> Sélection & correction détaillée -> Permet de passer un vrai test théorique noté. 3. 8 Mini-Challenges + Bonus Expert -> Résoudre/Valider -> Cartes d'épreuves avec téléchargement de fichiers réels (.txt, .py, .c, .hex, .js) et validation SHA-256 des flags CONGO{...} avec compteur d'essais (10 max) -> Saisie & vérification -> Permet de résoudre de vraies énigmes Crypto/Reverse directement sur le site. 4. Graphique Radar/Barres de performance & Scoreboard -> Comparer -> Chart.js Canvas + tableau de classement dynamique -> Mise à jour en direct selon les points gagnés -> Situe l'équipe Arc par rapport au seuil du Top 40. -->
 <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 <style>
   body {
-    background-color: #FAF8F5;
+    background-color: #F7F5F0;
     color: #1E293B;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
   .chart-container {
     position: relative;
     width: 100%;
-    max-width: 600px;
+    max-width: 560px;
     margin-left: auto;
     margin-right: auto;
-    height: 300px;
-    max-height: 380px;
+    height: 290px;
+    max-height: 360px;
   }
   @media (min-width: 768px) {
     .chart-container {
-      height: 340px;
+      height: 320px;
     }
   }
-  .nav-btn.active {
+  .card-panel {
+    background-color: #FFFFFF;
+    border: 1px solid #E2DDD2;
+  }
+  .nav-tab.active {
     background-color: #0F766E;
     color: #FFFFFF;
     border-color: #0F766E;
   }
-  .card-surface {
-    background-color: #FFFFFF;
-    border: 1px solid #E7E2D8;
-  }
-  .subtle-surface {
-    background-color: #F4F0E8;
-    border: 1px solid #E5DEC9;
+  .code-box {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 </style>
 </head>
 <body class="antialiased selection:bg-teal-100 selection:text-teal-900">
 
-<header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E7E2D8]">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-teal-800 text-white text-lg font-bold shadow-sm">🛡️</span>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">CongoCTF 2026 — Prep Hub</h1>
-          <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-900 border border-amber-200">Équipe Arc</span>
+<div class="bg-slate-900 text-stone-200 text-xs py-1.5 px-4 border-b border-slate-800">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span>Portail d'Examen Simulé • <strong>CTF ANSSI Congo 2026</strong> (Partenaire technique : GTC)</span>
+    </div>
+    <div class="flex items-center gap-4">
+      <span>Équipe : <strong class="text-amber-300">Arc</strong> (Statut : Validée)</span>
+      <span class="hidden sm:inline">Fuseau : Brazzaville, WAT (UTC+1)</span>
+    </div>
+  </div>
+</div>
+
+<header class="sticky top-0 z-30 bg-[#F7F5F0]/95 backdrop-blur border-b border-[#E2DDD2]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-800 text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+            CG
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">CTF ANSSI — Épreuve Préliminaire</h1>
+              <span id="exam-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-900 border border-amber-300">En attente</span>
+            </div>
+            <p class="text-xs text-slate-600">Test réel chronométré : QCM (120 pts) + 8 Mini-Challenges (800 pts) + Bonus Expert (150 pts)</p>
+          </div>
         </div>
-        <p class="text-xs text-slate-600">ANSSI Congo &amp; GTC • Préliminaires 100 % Cryptographie &amp; Reverse Engineering</p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+        <div class="flex items-center gap-2 bg-white border border-[#E2DDD2] rounded-xl px-3 py-1.5 shadow-sm">
+          <span class="text-xs text-slate-500 font-medium">Score Arc :</span>
+          <span id="header-score" class="text-sm sm:text-base font-extrabold text-teal-800">0</span>
+          <span class="text-xs text-slate-400">/ 1070 pts</span>
+        </div>
+
+        <div class="flex items-center gap-2 bg-slate-900 text-white rounded-xl px-3 py-1.5 shadow-sm">
+          <span class="text-xs text-slate-400">Chrono :</span>
+          <span id="exam-timer" class="code-box text-sm sm:text-base font-bold text-amber-300">120:00</span>
+          <button type="button" id="start-exam-btn" class="ml-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition">
+            Lancer l'épreuve
+          </button>
+        </div>
       </div>
     </div>
-    <nav class="flex flex-wrap gap-1.5" aria-label="Navigation principale">
-      <button type="button" data-tab="cockpit" class="nav-btn active px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-[#E7E2D8] transition">🧭 Cockpit &amp; Règles</button>
-      <button type="button" data-tab="afrique" class="nav-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-[#E7E2D8] bg-white text-slate-700 hover:bg-stone-100 transition">🌍 Panorama Afrique 2026</button>
-      <button type="button" data-tab="arsenal" class="nav-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-[#E7E2D8] bg-white text-slate-700 hover:bg-stone-100 transition">🔐 Arsenal Crypto &amp; Reverse</button>
-      <button type="button" data-tab="qcm" class="nav-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-[#E7E2D8] bg-white text-slate-700 hover:bg-stone-100 transition">🧠 QCM &amp; Checklist</button>
+
+    <nav class="flex flex-wrap gap-1.5 mt-3 pt-2.5 border-t border-[#E2DDD2]" aria-label="Navigation de l'épreuve">
+      <button type="button" data-view="briefing" class="nav-tab active px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg border border-[#E2DDD2] transition">📋 0. Briefing &amp; Équipe</button>
+      <button type="button" data-view="qcm" class="nav-tab px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg border border-[#E2DDD2] bg-white text-slate-700 hover:bg-stone-100 transition">📝 1. Questionnaire QCM (<span id="nav-qcm-count">0/12</span>)</button>
+      <button type="button" data-view="challenges" class="nav-tab px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg border border-[#E2DDD2] bg-white text-slate-700 hover:bg-stone-100 transition">🚩 2. Mini-Challenges (<span id="nav-chal-count">0/8</span>)</button>
+      <button type="button" data-view="bonus" class="nav-tab px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg border border-[#E2DDD2] bg-white text-slate-700 hover:bg-stone-100 transition">⭐ 3. Bonus Expert (<span id="nav-bonus-count">0/1</span>)</button>
+      <button type="button" data-view="scoreboard" class="nav-tab px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg border border-[#E2DDD2] bg-white text-slate-700 hover:bg-stone-100 transition">🏆 4. Scoreboard &amp; Bilan</button>
     </nav>
   </div>
 </header>
 
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
 
-  <section id="tab-cockpit" class="tab-panel space-y-8">
-    <div class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm">
-      <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Cadre de l'épreuve et paramètres éliminatoires</h2>
-      <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-        Cette section synthétise les règles officielles du <strong>CongoCTF 2026</strong> et les points de vigilance critiques issus de l'analyse du règlement et des compétitions africaines récentes. Vous y trouverez les indicateurs clés de qualification (fenêtre du 2 décembre 2026, 20h00–22h00 WAT pour l'équipe Arc), les alertes de sécurité (plafond de 10 essais, leurres anti-IA, audit) ainsi qu'un planificateur interactif pour coordonner votre équipe sur les <strong>120 minutes non-pausables</strong>.
+  <section id="view-briefing" class="view-section space-y-6">
+    <div class="card-panel rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-full bg-teal-50 text-teal-800 border border-teal-200 mb-2">Session officielle d'entraînement — Équipe Arc</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Bienvenue dans le simulateur d'épreuve réelle CongoCTF 2026</h2>
+          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed max-w-3xl">
+            Cette interface reproduit les conditions exactes de la phase de préqualification en ligne : un chronomètre de <strong>120 minutes</strong>, un <strong>Questionnaire QCM</strong> de 12 questions couvrant les 5 blocs théoriques, <strong>8 mini-challenges</strong> téléchargeables et résolubles (Cryptographie et Reverse Engineering) avec validation réelle de flags <code class="bg-stone-100 px-1.5 py-0.5 rounded text-slate-800">CONGO{...}</code> limitée à <strong>10 tentatives</strong> par défi, ainsi qu'un challenge <strong>Bonus Expert</strong> pour le départage.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row lg:flex-col gap-2 shrink-0">
+          <button type="button" id="cta-start-now" class="px-5 py-3 rounded-xl bg-teal-800 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">
+            ▶ Démarrer le test maintenant
+          </button>
+          <button type="button" id="reset-all-progress" class="px-4 py-2 rounded-xl border border-[#E2DDD2] bg-stone-50 hover:bg-stone-100 text-slate-700 text-xs font-semibold transition">
+            Réinitialiser toute la session
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 card-panel rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Fiche d'équipe enregistrée : Arc</h3>
+          <span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">✓ Équipe validée</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-[#E2DDD2] bg-stone-50 text-slate-500 uppercase text-[11px]">
+                <th class="py-2.5 px-3">Membre</th>
+                <th class="py-2.5 px-3">Rôle conseillé pour le test</th>
+                <th class="py-2.5 px-3">Établissement</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E2DDD2] text-slate-700">
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-900">Kikari Dhéo-Miracle <span class="text-xs text-teal-700 font-bold">(Capitaine)</span></td>
+                <td class="py-2.5 px-3">Coordination, Reverse avancé (Z3 / Binaires) &amp; contrôle flags</td>
+                <td class="py-2.5 px-3">ISTP</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-900">KONDI-MOUELET Abioud-Precieu</td>
+                <td class="py-2.5 px-3">Pôle Cryptographie (RSA, XOR, Hash, Arithmétique)</td>
+                <td class="py-2.5 px-3">ISTP</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-900">Douniama Cedrick</td>
+                <td class="py-2.5 px-3">Lead Questionnaire QCM &amp; Cryptographie classique</td>
+                <td class="py-2.5 px-3">ISTP</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-900">KIKOLI-NGANGUELE Exaucé Alex Dan</td>
+                <td class="py-2.5 px-3">Pôle Reverse Engineering (Python, Code, Strings, Logique)</td>
+                <td class="py-2.5 px-3">ESGAE</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card-panel rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900">Règlement actif de la session</h3>
+        <ul class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+          <li class="p-2.5 rounded-lg bg-stone-50 border border-[#E2DDD2]">
+            <strong>1. Format des flags :</strong> Tous les flags suivent strictement le modèle <code class="bg-white px-1 rounded font-bold text-teal-900">CONGO{...}</code> (sensible à la casse).
+          </li>
+          <li class="p-2.5 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-950">
+            <strong>2. Limite de 10 essais :</strong> Chaque mini-challenge bloque définitivement les soumissions après <strong>10 échecs</strong>. Attention aux faux flags appâts !
+          </li>
+          <li class="p-2.5 rounded-lg bg-stone-50 border border-[#E2DDD2]">
+            <strong>3. Seuil de qualification :</strong> Les <strong>40 meilleures équipes</strong> accèdent à la finale présentielle à Brazzaville (seuil simulé : <strong>620 pts</strong>).
+          </li>
+          <li class="p-2.5 rounded-lg bg-stone-50 border border-[#E2DDD2]">
+            <strong>4. Outils autorisés :</strong> Votre terminal local (<code class="bg-white px-1 rounded">venv-ctf</code>, Python, CyberChef, Ghidra, jadx) ou l'atelier de décodage intégré.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-qcm" class="view-section hidden space-y-6">
+    <div class="card-panel rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-900">Partie 1 : Questionnaire Théorique (12 questions • 10 pts / question)</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Sélectionnez une réponse pour chacune des 12 questions couvrant les 5 blocs officiels, puis cliquez sur <strong>« Valider et noter le QCM »</strong> pour enregistrer vos points.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="qcm-status-pill" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 text-slate-700 border border-[#E2DDD2]">Non soumis</span>
+        <button type="button" id="submit-qcm-btn" class="px-4 py-2 rounded-xl bg-teal-800 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          Valider et noter le QCM
+        </button>
+      </div>
+    </div>
+
+    <div class="card-panel rounded-2xl p-4 shadow-sm">
+      <div class="text-xs font-semibold text-slate-500 mb-2">Navigation rapide dans le questionnaire :</div>
+      <div id="qcm-nav-grid" class="flex flex-wrap gap-1.5"></div>
+    </div>
+
+    <div id="qcm-list" class="space-y-4"></div>
+  </section>
+
+  <section id="view-challenges" class="view-section hidden space-y-6">
+    <div class="card-panel rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-900">Partie 2 : Mini-Challenges Pratiques (8 épreuves • 800 pts)</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Téléchargez les fichiers d'épreuves ou analysez les artefacts fournis avec votre environnement Python (<code class="bg-stone-100 px-1 rounded">venv-ctf</code>) ou le mini-atelier intégré ci-dessous, puis soumettez le flag <code class="bg-stone-100 px-1 rounded">CONGO{...}</code>.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-cfilter="ALL" class="cfilter-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-800 text-white">Tous (8)</button>
+        <button type="button" data-cfilter="Cryptographie" class="cfilter-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-[#E2DDD2] bg-white text-slate-700">🔐 Cryptographie (4)</button>
+        <button type="button" data-cfilter="Reverse Engineering" class="cfilter-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-[#E2DDD2] bg-white text-slate-700">⚙️ Reverse Engineering (4)</button>
+      </div>
+    </div>
+
+    <details class="card-panel rounded-2xl p-4 sm:p-5 shadow-sm">
+      <summary class="cursor-pointer font-bold text-sm text-teal-900 flex items-center justify-between">
+        <span>🧰 Mini-Atelier de conversion rapide (Hex / Base64 / ROT13 / XOR 1 octet) — cliquez pour ouvrir</span>
+        <span class="text-xs text-slate-500 font-normal">Outil d'appoint navigateur</span>
+      </summary>
+      <div class="mt-4 pt-4 border-t border-[#E2DDD2] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="space-y-2">
+          <label class="font-bold text-slate-700 block">Entrée (texte ou hexadécimal) :</label>
+          <textarea id="tool-input" rows="4" placeholder="Collez une chaîne Base64, Hex (ex: 434f4e47...), ou ROT13..." class="code-box w-full rounded-xl border border-[#E2DDD2] p-2.5 text-xs focus:outline-none focus:border-teal-700"></textarea>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-tool="b64" class="tool-run px-2.5 py-1 rounded-lg bg-slate-800 text-white font-semibold">Base64 Decode</button>
+            <button type="button" data-tool="hex" class="tool-run px-2.5 py-1 rounded-lg bg-slate-800 text-white font-semibold">Hex → ASCII</button>
+            <button type="button" data-tool="rot13" class="tool-run px-2.5 py-1 rounded-lg bg-slate-800 text-white font-semibold">ROT13</button>
+            <button type="button" data-tool="xor" class="tool-run px-2.5 py-1 rounded-lg bg-amber-700 text-white font-semibold">Bruteforce XOR (Hex)</button>
+          </div>
+        </div>
+        <div class="md:col-span-2 space-y-2">
+          <label class="font-bold text-slate-700 block">Résultat de l'analyse :</label>
+          <pre id="tool-output" class="code-box w-full h-32 overflow-auto rounded-xl border border-[#E2DDD2] bg-stone-50 p-3 text-xs text-slate-800 whitespace-pre-wrap">En attente d'une entrée...</pre>
+        </div>
+      </div>
+    </details>
+
+    <div id="challenges-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+  </section>
+
+  <section id="view-bonus" class="view-section hidden space-y-6">
+    <div class="card-panel rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="px-2.5 py-0.5 text-xs font-extrabold rounded-full bg-amber-100 text-amber-900 border border-amber-300">Départage Ex-Aequo • 150 pts</span>
+        <span class="text-xs font-semibold text-slate-500">Catégorie : Reverse &amp; Cryptanalyse combinée</span>
+      </div>
+      <h2 class="text-xl font-extrabold text-slate-900">Partie 3 : Challenge « Bonus Expert » — Le Coffre de Brazzaville</h2>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+        Conformément au règlement du CongoCTF 2026, ce défi facultatif sert à départager les équipes à égalité de points autour de la barre qualificative des 40 finalistes. Vous disposez également de 10 essais maximum.
+      </p>
+    </div>
+
+    <div id="bonus-container"></div>
+  </section>
+
+  <section id="view-scoreboard" class="view-section hidden space-y-6">
+    <div class="card-panel rounded-2xl p-5 sm:p-6 shadow-sm">
+      <h2 class="text-xl font-extrabold text-slate-900">Partie 4 : Tableau de Bord, Scoreboard &amp; Verdict de Qualification</h2>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1">
+        Suivez en temps réel la position de l'équipe <strong>Arc</strong> par rapport aux équipes simulées de la préqualification nationale et analysez votre équilibre entre théorie (QCM), Cryptographie et Reverse Engineering.
       </p>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="card-surface rounded-xl p-5 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider mb-1">
-          <span>Durée Préqualification</span>
-          <span>⏱️</span>
-        </div>
-        <div class="text-2xl sm:text-3xl font-extrabold text-teal-800">120 min</div>
-        <p class="text-xs text-slate-600 mt-1">Non-pausables • QCM + mini-challenges + Bonus Expert (ex-aequo).</p>
+      <div class="card-panel rounded-xl p-4 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500 uppercase">Score Total Arc</div>
+        <div id="stat-total-score" class="text-2xl font-extrabold text-teal-800 mt-1">0 pts</div>
+        <div id="stat-qualif-badge" class="text-xs font-semibold text-amber-700 mt-1">Sous le seuil Top 40 (620 pts)</div>
       </div>
-      <div class="card-surface rounded-xl p-5 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider mb-1">
-          <span>Places en Finale</span>
-          <span>🏆</span>
-        </div>
-        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">40 équipes</div>
-        <p class="text-xs text-slate-600 mt-1">Présentiel à Brazzaville (8–9 déc. 2026, ~14h Jeopardy sur 2 jours).</p>
+      <div class="card-panel rounded-xl p-4 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500 uppercase">Rang Simulé</div>
+        <div id="stat-rank" class="text-2xl font-extrabold text-slate-900 mt-1">48e / 55</div>
+        <div class="text-xs text-slate-500 mt-1">Top 40 qualifiés pour Brazzaville</div>
       </div>
-      <div class="card-surface rounded-xl p-5 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider mb-1">
-          <span>Plafond de Flags</span>
-          <span>🎯</span>
-        </div>
-        <div class="text-2xl sm:text-3xl font-extrabold text-amber-700">10 essais max</div>
-        <p class="text-xs text-slate-600 mt-1">Par challenge et par équipe • Format strict <code class="bg-stone-100 px-1 rounded">CONGO{...}</code>.</p>
+      <div class="card-panel rounded-xl p-4 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500 uppercase">Épreuves Résolues</div>
+        <div id="stat-solved" class="text-2xl font-extrabold text-slate-900 mt-1">0 / 9</div>
+        <div id="stat-qcm-summary" class="text-xs text-slate-500 mt-1">QCM : non soumis</div>
       </div>
-      <div class="card-surface rounded-xl p-5 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider mb-1">
-          <span>Spécialisation</span>
-          <span>🔬</span>
-        </div>
-        <div class="text-2xl sm:text-3xl font-extrabold text-teal-800">100 % C &amp; R</div>
-        <p class="text-xs text-slate-600 mt-1">Cryptographie (C1–C10) et Reverse Engineering (R1–R10).</p>
+      <div class="card-panel rounded-xl p-4 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500 uppercase">Tentatives de Flags</div>
+        <div id="stat-attempts" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+        <div id="stat-bad-attempts" class="text-xs text-slate-500 mt-1">0 essai rejeté</div>
       </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 card-surface rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h3 class="text-lg font-bold text-slate-900">Tactique d'équipe sur 120 minutes</h3>
-            <p class="text-xs text-slate-600">Cliquez sur une séquence pour afficher la répartition des rôles (2 à 4 joueurs connectés simultanément).</p>
-          </div>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
-            👥 Compte partagé ctf.anssi.cg
-          </span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="phase-selector">
-          <button type="button" data-phase="0" class="phase-btn text-left p-3 rounded-xl border-2 border-teal-700 bg-teal-50/70 transition">
-            <div class="text-xs font-bold text-teal-900">Phase 1 • 0–15 min</div>
-            <div class="text-sm font-semibold text-slate-900 mt-0.5">Triage &amp; Scan</div>
-          </button>
-          <button type="button" data-phase="1" class="phase-btn text-left p-3 rounded-xl border border-[#E7E2D8] bg-white hover:bg-stone-50 transition">
-            <div class="text-xs font-bold text-slate-500">Phase 2 • 15–45 min</div>
-            <div class="text-sm font-semibold text-slate-900 mt-0.5">Points Faciles</div>
-          </button>
-          <button type="button" data-phase="2" class="phase-btn text-left p-3 rounded-xl border border-[#E7E2D8] bg-white hover:bg-stone-50 transition">
-            <div class="text-xs font-bold text-slate-500">Phase 3 • 45–95 min</div>
-            <div class="text-sm font-semibold text-slate-900 mt-0.5">Moyens &amp; Difficiles</div>
-          </button>
-          <button type="button" data-phase="3" class="phase-btn text-left p-3 rounded-xl border border-[#E7E2D8] bg-white hover:bg-stone-50 transition">
-            <div class="text-xs font-bold text-slate-500">Phase 4 • 95–120 min</div>
-            <div class="text-sm font-semibold text-slate-900 mt-0.5">Bonus &amp; Contrôle</div>
-          </button>
-        </div>
-
-        <div id="phase-detail" class="subtle-surface rounded-xl p-4 sm:p-5 space-y-3"></div>
-
-        <div class="pt-2 border-t border-[#E7E2D8] flex flex-wrap items-center justify-between gap-3">
-          <div class="text-xs text-slate-600">
-            <strong>Simulateur de rythme :</strong> testez votre gestion du temps d'entraînement.
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="timer-display" class="font-mono text-base font-bold px-3 py-1 rounded-lg bg-slate-900 text-amber-300">120:00</span>
-            <button type="button" id="timer-toggle" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition">Démarrer</button>
-            <button type="button" id="timer-reset" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E7E2D8] bg-white text-slate-700 hover:bg-stone-100 transition">Réinitialiser</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-          <span>⚠️</span> Trois risques éliminatoires
-        </h3>
-        <div class="space-y-3 text-sm">
-          <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200">
-            <div class="font-bold text-amber-950">1. Piège des faux flags &amp; plafond à 10 essais</div>
-            <p class="text-xs text-amber-900 mt-1 leading-relaxed">
-              Les CTF africains 2026 (ex. <em>dumppwn</em> à Securinets, <em>Nothing Is Native</em> à ASCWG) intègrent des faux flags appâts dans les chaînes ou branches mortes. Ne soumettez jamais une sortie <code class="bg-white/80 px-1 rounded">strings</code> sans valider la logique de contrôle.
-            </p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-stone-50 border border-[#E7E2D8]">
-            <div class="font-bold text-slate-900">2. Tolérance zéro sur le partage &amp; les scans</div>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-              Tous les logs sur <code class="bg-white px-1 rounded">ctf.anssi.cg</code> sont audités. Tout scan d'infrastructure ou partage de flag entraîne l'exclusion immédiate (85 équipes bannies au total lors du HackerLab 2026 au Bénin pour partage de flags).
-            </p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-stone-50 border border-[#E7E2D8]">
-            <div class="font-bold text-slate-900">3. Vigilance calendaire &amp; Write-ups</div>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-              Vérifiez systématiquement l'horaire affiché dans votre espace candidat (heure de Brazzaville WAT / UTC+1). En finale, le Top 10 doit remettre ses write-ups sous 72h sans justification IA non maîtrisée.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm overflow-x-auto">
-      <h3 class="text-lg font-bold text-slate-900 mb-3">Comparatif Phase 1 (Préqualification) vs Phase 2 (Finale Brazzaville)</h3>
-      <table class="w-full text-left border-collapse text-sm">
-        <thead>
-          <tr class="border-b border-[#E7E2D8] text-xs uppercase text-slate-500 bg-stone-50">
-            <th class="py-3 px-4 font-semibold">Paramètre</th>
-            <th class="py-3 px-4 font-semibold">Phase 1 : Préqualification en ligne</th>
-            <th class="py-3 px-4 font-semibold">Phase 2 : Compétition Finale (ANSSI)</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-[#E7E2D8] text-slate-700">
-          <tr>
-            <td class="py-3 px-4 font-semibold text-slate-900">Format &amp; Durée</td>
-            <td class="py-3 px-4">Questionnaire en ligne (QCM + mini-challenges), 120 min non-pausables.</td>
-            <td class="py-3 px-4">CTF Jeopardy sur 2 jours (~14h effectives), VPN WireGuard, gel scoreboard à 16h00 J2.</td>
-          </tr>
-          <tr>
-            <td class="py-3 px-4 font-semibold text-slate-900">Équipe &amp; Accès</td>
-            <td class="py-3 px-4">2 à 4 membres ; compte partagé sur <code>ctf.anssi.cg</code> (connexion simultanée).</td>
-            <td class="py-3 px-4">1 à 4 joueurs physiquement présents ; réservé aux 40 meilleures équipes.</td>
-          </tr>
-          <tr>
-            <td class="py-3 px-4 font-semibold text-slate-900">Départage &amp; Bonus</td>
-            <td class="py-3 px-4">Challenge facultatif « Bonus Expert » pour départager les ex-aequo.</td>
-            <td class="py-3 px-4">Bonus First-blood de +20 % pour la première équipe résolvant un défi final.</td>
-          </tr>
-          <tr>
-            <td class="py-3 px-4 font-semibold text-slate-900">Soumissions &amp; Audit</td>
-            <td class="py-3 px-4">Format <code>CONGO{...}</code>, max 10 tentatives, travail strictement indépendant.</td>
-            <td class="py-3 px-4">Format <code>CONGO{...}</code>, max 10 tentatives, write-ups obligatoires sous 72h (Top 10).</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="tab-afrique" class="tab-panel hidden space-y-8">
-    <div class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm">
-      <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Panorama des CTF et compétitions africaines en 2026</h2>
-      <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-        Cette section cartographie les 10 grandes compétitions cybersécurité documentées en Afrique en 2026 (agences nationales comme l'ANSSI Congo, l'ASIN Bénin, l'ANSSI Côte d'Ivoire ou l'ANCy Togo, clubs maghrébins et circuits continentaux). Explorez les graphiques comparatifs et filtrez le répertoire pour identifier les tendances techniques (obfuscation Rust, loaders Android, PRNG V8, binaires stripped) réutilisables pour votre préparation.
-      </p>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <h3 class="text-base sm:text-lg font-bold text-slate-900">Comparaison des événements phares (2026)</h3>
-            <select id="africa-metric-select" class="text-xs font-medium rounded-lg border border-[#E7E2D8] bg-stone-50 px-2.5 py-1.5 text-slate-800">
-              <option value="hours">Durée de compétition (heures)</option>
-              <option value="teams">Équipes / Participants recensés</option>
-            </select>
-          </div>
-          <p class="text-xs text-slate-500 mb-4">Visualisation des volumes documentés dans les annonces officielles et archives CTFtime 2026.</p>
-        </div>
+      <div class="card-panel rounded-2xl p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-1">Répartition des points acquis par pôle</h3>
+        <p class="text-xs text-slate-500 mb-4">Comparaison entre points obtenus et maximum disponible par catégorie.</p>
         <div class="chart-container">
-          <canvas id="africaBarChart"></canvas>
+          <canvas id="scoreBreakdownChart"></canvas>
         </div>
       </div>
 
-      <div class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
-        <div>
-          <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-2">Fréquence des catégories dans les CTF africains 2026</h3>
-          <p class="text-xs text-slate-500 mb-4">Répartition thématique observée sur les compétitions analysées — le CongoCTF cible exclusivement Crypto &amp; Reverse.</p>
-        </div>
-        <div class="chart-container">
-          <canvas id="africaDonutChart"></canvas>
-        </div>
-      </div>
-    </div>
-
-    <div class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h3 class="text-lg font-bold text-slate-900">Répertoire détaillé des CTF africains 2026</h3>
-          <p class="text-xs text-slate-600">Filtrez par zone géographique ou recherchez un mot-clé technique.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <select id="region-filter" class="text-xs font-medium rounded-lg border border-[#E7E2D8] bg-stone-50 px-3 py-2 text-slate-800">
-            <option value="ALL">Toutes les zones</option>
-            <option value="Afrique Centrale">Afrique Centrale</option>
-            <option value="Afrique de l'Ouest">Afrique de l'Ouest</option>
-            <option value="Afrique du Nord">Afrique du Nord</option>
-            <option value="Afrique de l'Est / Continental">Afrique de l'Est / Continental</option>
-          </select>
-          <input type="text" id="africa-search" placeholder="Filtrer (ex: Rust, Z3, Frida, IA...)" class="text-xs rounded-lg border border-[#E7E2D8] bg-white px-3 py-2 text-slate-800 focus:outline-none focus:border-teal-700">
-        </div>
-      </div>
-
-      <div id="africa-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </div>
-  </section>
-
-  <section id="tab-arsenal" class="tab-panel hidden space-y-8">
-    <div class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm">
-      <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Matrices de résolution rapide : Cryptographie (C1–C10) &amp; Reverse (R1–R10)</h2>
-      <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-        L'annexe officielle du CongoCTF 2026 détaille <strong>20 profils d'épreuves types</strong>. Cette base interactive croise chaque profil avec les retours d'expérience des CTF africains 2026 (<em>ASC Wargames 2026</em>, <em>Securinets ENIT Cat the Flag v3</em>, <em>CyberTalents</em>). Utilisez les filtres de domaine, de niveau et la barre de recherche pour identifier instantanément la méthode d'attaque et les commandes adaptées.
-      </p>
-    </div>
-
-    <div class="card-surface rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div class="flex flex-wrap gap-2" id="domain-filters">
-        <button type="button" data-domain="ALL" class="domain-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-800 text-white">Tous (20)</button>
-        <button type="button" data-domain="Crypto" class="domain-btn px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E7E2D8] bg-stone-50 text-slate-700 hover:bg-stone-100">🔐 Cryptographie (C1–C10)</button>
-        <button type="button" data-domain="Reverse" class="domain-btn px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E7E2D8] bg-stone-50 text-slate-700 hover:bg-stone-100">⚙️ Reverse Engineering (R1–R10)</button>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="diff-filter" class="text-xs font-medium rounded-lg border border-[#E7E2D8] bg-stone-50 px-3 py-2 text-slate-800">
-          <option value="ALL">Toutes difficultés</option>
-          <option value="Facile">Facile</option>
-          <option value="Moyen">Moyen</option>
-          <option value="Difficile">Difficile</option>
-          <option value="Extrêmement difficile">Extrêmement difficile</option>
-        </select>
-        <input type="text" id="arsenal-search" placeholder="Symptôme, outil (Z3, jadx, RSA...)" class="text-xs rounded-lg border border-[#E7E2D8] bg-white px-3 py-2 text-slate-800 focus:outline-none focus:border-teal-700">
-      </div>
-    </div>
-
-    <div id="arsenal-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-    <div class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
-      <h3 class="text-lg font-bold text-slate-900">Enseignements cryptanalytiques complémentaires (CTF Afrique 2026)</h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-        <div class="subtle-surface rounded-xl p-4">
-          <div class="font-bold text-slate-900 mb-1">🔄 Inversion de chiffres par blocs / Feistel custom</div>
-          <p class="text-slate-600 leading-relaxed">
-            Observé sur CyberTalents (ex. <em>genfei</em>, 32 tours de multiplications et décalages modulo 2<sup>32</sup>) : rejouer les opérations arithmétiques et XOR en sens inverse tour par tour en Python dès que la clé de tour est connue ou dérivable.
-          </p>
-        </div>
-        <div class="subtle-surface rounded-xl p-4">
-          <div class="font-bold text-slate-900 mb-1">🎲 Prédiction de PRNG faible (V8 xorshift128+)</div>
-          <p class="text-slate-600 leading-relaxed">
-            Observé dans <em>Tessera</em> (Securinets Quals 2026) : lorsque des valeurs générées par <code class="bg-white px-1 rounded">Math.random()</code> sont exposées, les 128 bits d'état interne peuvent être reconstruits par résolution d'un système linéaire sur GF(2) (Z3 ou élimination gaussienne).
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="tab-qcm" class="tab-panel hidden space-y-8">
-    <div class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm">
-      <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Entraînement QCM francophone &amp; Checklist opérationnelle</h2>
-      <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-        Puisque les questionnaires de présélection nationaux ne sont pas publiés après épreuve, cette section regroupe les <strong>5 blocs théoriques</strong> exigés pour la partie QCM du CongoCTF 2026, un simulateur d'entraînement interactif, les plateformes francophones recommandées et la checklist technique avant le lancement du chronomètre.
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 card-surface rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-lg font-bold text-slate-900">Simulateur QCM — Fondamentaux Crypto &amp; Reverse</h3>
-            <p class="text-xs text-slate-600">Testez vos réflexes sur les 5 blocs du programme officiel.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="quiz-score" class="px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-900 border border-teal-200">Score : 0 / 6</span>
-            <button type="button" id="quiz-reset" class="px-3 py-1 text-xs font-semibold rounded-lg border border-[#E7E2D8] bg-white hover:bg-stone-100">Recommencer</button>
-          </div>
-        </div>
-
-        <div id="quiz-container" class="space-y-4"></div>
-      </div>
-
-      <div class="space-y-6">
-        <div class="card-surface rounded-2xl p-5 shadow-sm space-y-3">
-          <h3 class="text-base font-bold text-slate-900">📚 Banques QCM francophones 2026</h3>
-          <ul class="space-y-2.5 text-xs text-slate-600">
-            <li class="p-3 rounded-xl bg-stone-50 border border-[#E7E2D8]">
-              <div class="font-bold text-slate-900">Cyber-Learning (Séries thématiques)</div>
-              <p class="mt-0.5">Binaire &amp; numération (92 questions), Python &amp; RegEx (44 questions), Réseaux &amp; protocoles (145 questions), Hacking Web (166 questions).</p>
-            </li>
-            <li class="p-3 rounded-xl bg-stone-50 border border-[#E7E2D8]">
-              <div class="font-bold text-slate-900">APC Pédagogie (Cryptographie)</div>
-              <p class="mt-0.5">QCM sur les fondamentaux cryptographiques alignés sur les référentiels ISC2 CC et CompTIA Security+.</p>
-            </li>
-            <li class="p-3 rounded-xl bg-stone-50 border border-[#E7E2D8]">
-              <div class="font-bold text-slate-900">Culture Cyber Générale (Wayground)</div>
-              <p class="mt-0.5">Révision rapide de la typologie des attaques courantes (DDoS, phishing, ransomware, IoT, MITM).</p>
-            </li>
-          </ul>
-        </div>
-
-        <div class="card-surface rounded-2xl p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-slate-900">✅ Checklist Pré-Épreuve</h3>
-            <span id="checklist-progress" class="text-xs font-bold text-teal-800">0/8 validés</span>
-          </div>
-          <div id="checklist-items" class="space-y-2 text-xs"></div>
-        </div>
+      <div class="card-panel rounded-2xl p-5 shadow-sm overflow-x-auto">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Classement Préqualification (Zone de qualification Top 40)</h3>
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#E2DDD2] bg-stone-50 text-slate-500 uppercase">
+              <th class="py-2 px-3">Rang</th>
+              <th class="py-2 px-3">Équipe</th>
+              <th class="py-2 px-3">Points</th>
+              <th class="py-2 px-3">Statut</th>
+            </tr>
+          </thead>
+          <tbody id="scoreboard-body" class="divide-y divide-[#E2DDD2]"></tbody>
+        </table>
       </div>
     </div>
   </section>
 
 </main>
 
-<footer class="border-t border-[#E7E2D8] bg-white mt-12">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-    <div>Synthèse interactive basée sur le dossier de préparation <strong>CongoCTF 2026 (ANSSI Congo &amp; GTC)</strong> et les archives CTF Afrique 2026.</div>
-    <div>Fuseau officiel : Heure de Brazzaville, WAT (UTC+1)</div>
-  </div>
-</footer>
-
 <script>
-const phasesData = [
+const qcmBank = [
   {
-    title: "Phase 1 (0 à 15 min) : Triage complet et inventaire",
-    roleA: "Membre 1 (QCM Lead) : Parcourt l'intégralité du questionnaire QCM pour évaluer le volume de questions et sécuriser immédiatement les réponses évidentes.",
-    roleB: "Membres 2–4 (Crypto & Reverse) : Téléchargent tous les fichiers des mini-challenges, exécutent file, strings, et relèvent les paramètres (e, n, hashes, formats d'archives).",
-    warning: "Ne soumettez aucun flag à l'aveugle durant cette phase : chaque essai compte dans le quota des 10 tentatives."
+    id: 1,
+    block: "Bloc 1 • Codage & Arithmétique binaire",
+    question: "Sur un processeur x86_64 (little-endian), comment le mot 32 bits 0x434f4e47 ('CONG') est-il rangé en mémoire d'adresse croissante ?",
+    options: [
+      "43 4f 4e 47",
+      "47 4e 4f 43",
+      "4f 43 47 4e",
+      "74 6e 6f 63"
+    ],
+    answer: 1,
+    explanation: "En little-endian, l'octet de poids faible (0x47 = 'G') est écrit à l'adresse mémoire la plus basse : 47 4e 4f 43."
   },
   {
-    title: "Phase 2 (15 à 45 min) : Capture rapide des points faciles",
-    roleA: "Équipe entière (5 min de relecture) : Valide collectivement les réponses QCM pour éliminer toute erreur de conversion binaire/hex ou de terminologie.",
-    roleB: "Spécialistes techniques : Résolvent en parallèle les défis Faciles — ROT13/César (C1), Vigenère (C10), XOR court (C2), Strings ELF (R1), .NET dnSpy/ILSpy (R5), bytecode .pyc (R3).",
-    warning: "Vérifiez systématiquement que le flag déchiffré commence bien par CONGO{ et se termine par }."
+    id: 2,
+    block: "Bloc 1 • Opérations bit-à-bit",
+    question: "Quelle est la valeur hexadécimale de (0x5A ^ 0x3C) ?",
+    options: [
+      "0x66",
+      "0x18",
+      "0x7E",
+      "0x96"
+    ],
+    answer: 0,
+    explanation: "0x5A (0101 1010) XOR 0x3C (0011 1100) = 0110 0110 = 0x66."
   },
   {
-    title: "Phase 3 (45 à 95 min) : Traitement des défis Moyens et Difficiles",
-    roleA: "Pôle Crypto : Applique les scripts standards — RSA e=3 / gmpy2 (C3), module commun egcd (C5), oracle AES-ECB (C4), Padding Oracle padbuster (C7), HashPump (C8), SageMath discrete_log (C9).",
-    roleB: "Pôle Reverse : Déploie upx -d + hook LD_PRELOAD ptrace (R2), jadx-gui sur APK (R6), patching hexedit JZ/JNZ (R4), solveur Z3 sur contraintes BitVec (R7), GoReSym/Redress sur binaires Go (R8).",
-    warning: "Si un membre bloque plus de 15 minutes, faites relire l'énoncé par un coéquipier pour détecter d'éventuels leurres (ex. fausses bibliothèques natives ou branches mortes)."
+    id: 3,
+    block: "Bloc 2 • Cryptographie symétrique",
+    question: "Quel défaut structurel rend le mode AES-ECB vulnérable dans un challenge de type 'Byte-at-a-Time' ?",
+    options: [
+      "Il utilise un IV fixe nul non modifiable",
+      "Deux blocs clairs identiques de 16 octets produisent exactement le même bloc chiffré",
+      "La clé AES est limitée à 56 bits",
+      "Il repose sur la factorisation de grands nombres premiers"
+    ],
+    answer: 1,
+    explanation: "Le mode ECB chiffre chaque bloc de 16 octets indépendamment et de manière déterministe, permettant de décaler l'entrée octet par octet."
   },
   {
-    title: "Phase 4 (95 à 120 min) : Bonus Expert et sécurisation du classement",
-    roleA: "Spécialistes avancés : Attaquent le challenge facultatif « Bonus Expert » (clé pour départager les ex-aequo autour de la 40e place qualificative) et les défis R9 (Frida) / R10 (VM Unicorn) / C6 (ECDSA).",
-    roleB: "Capitaine : Contrôle la grille des soumissions, vérifie qu'aucune question QCM n'est restée vide et garde une marge de sécurité sur les 10 essais.",
-    warning: "Le chronomètre de 120 minutes est non-pausable : validez toutes vos réponses avant la dernière minute."
+    id: 4,
+    block: "Bloc 2 • Fonctions de hachage",
+    question: "Pourquoi un MAC construit naïvement sous la forme SHA256(secret || message) est-il vulnérable à une attaque par extension de longueur ?",
+    options: [
+      "Parce que SHA-256 utilise un chiffrement par flot RC4",
+      "Parce que la construction Merkle-Damgård expose l'état interne final dans l'empreinte",
+      "Parce que SHA-256 produit des collisions en 2^16 opérations",
+      "Parce que le padding PKCS#7 est envoyé en clair"
+    ],
+    answer: 1,
+    explanation: "La construction Merkle-Damgård permet de reprendre le calcul de hachage à partir du digest final en ajoutant le padding exact et de nouvelles données (outil HashPump)."
+  },
+  {
+    id: 5,
+    block: "Bloc 3 • Cryptographie asymétrique (RSA)",
+    question: "En RSA sans padding, si l'exposant public vaut e = 3 et que m³ < n, comment retrouve-t-on instantanément le message clair m ?",
+    options: [
+      "En calculant le logarithme discret dans GF(n)",
+      "En extrayant la racine cubique entière exacte de c (gmpy2.iroot(c, 3))",
+      "En appliquant l'identité de Bézout sur e et n",
+      "En divisant c par 3 modulo n"
+    ],
+    answer: 1,
+    explanation: "Lorsque m³ < n, l'opération modulo n n'a aucun effet : c = m³ dans les entiers, il suffit donc de calculer la racine cubique entière."
+  },
+  {
+    id: 6,
+    block: "Bloc 3 • Cryptographie asymétrique & Courbes elliptiques",
+    question: "Quelle erreur fatale d'implémentation ECDSA permet de calculer directement la clé privée d à partir de deux signatures ?",
+    options: [
+      "L'utilisation d'un exposant e = 65537",
+      "La réutilisation du même nonce aléatoire k pour deux messages différents (même valeur r)",
+      "L'encodage en Base64 de la clé publique",
+      "L'utilisation de SHA-256 au lieu de SHA-1"
+    ],
+    answer: 1,
+    explanation: "Si r est identique sur deux signatures, k = (z1 - z2)(s1 - s2)^(-1) mod n, puis d = r^(-1)(s1·k - z1) mod n."
+  },
+  {
+    id: 7,
+    block: "Bloc 4 • Anatomie des exécutables ELF",
+    question: "Dans un binaire ELF Linux, quelle section stocke les constantes en lecture seule (chaînes littérales, S-box, tables de vérification) ?",
+    options: [
+      ".bss",
+      ".plt",
+      ".rodata",
+      ".dynamic"
+    ],
+    answer: 2,
+    explanation: ".rodata (Read-Only Data) contient les constantes et tables initialisées non modifiables, fréquemment extraites pour Z3 ou Python."
+  },
+  {
+    id: 8,
+    block: "Bloc 4 • Formats Windows & Mobile",
+    question: "Quel outil permet d'obtenir quasi instantanément le code source C# décompilé d'un exécutable .NET (MSIL) ?",
+    options: [
+      "upx -d",
+      "dnSpy / AvaloniaILSpy",
+      "hashpump",
+      "padbuster"
+    ],
+    answer: 1,
+    explanation: "Les binaires .NET contiennent des métadonnées MSIL riches que dnSpy ou ILSpy décompilent très fidèlement."
+  },
+  {
+    id: 9,
+    block: "Bloc 4 • Reverse Engineering Android",
+    question: "Lors de l'analyse d'un APK Android avec jadx-gui, quel fichier permet d'identifier l'activité principale lancée au démarrage ?",
+    options: [
+      "resources.arsc",
+      "AndroidManifest.xml",
+      "META-INF/CERT.RSA",
+      "classes2.dex"
+    ],
+    answer: 1,
+    explanation: "AndroidManifest.xml déclare les composants de l'application et l'intent-filter MAIN / LAUNCHER."
+  },
+  {
+    id: 10,
+    block: "Bloc 5 • Assembleur x86",
+    question: "Quel opcode machine x86 correspond au saut conditionnel court JZ / JE (Jump if Zero / Equal) ?",
+    options: [
+      "0x74",
+      "0x75",
+      "0x90",
+      "0xCC"
+    ],
+    answer: 0,
+    explanation: "0x74 correspond à JZ/JE, 0x75 à JNZ/JNE, 0x90 à NOP et 0xCC à INT3 (breakpoint logiciel)."
+  },
+  {
+    id: 11,
+    block: "Bloc 5 • Instrumentation & Anti-Debug Linux",
+    question: "Comment contourner rapidement un appel anti-debug ptrace(PTRACE_TRACEME, ...) sous Linux sans recompiler le binaire ?",
+    options: [
+      "Avec la variable d'environnement LD_PRELOAD pointant vers une bibliothèque partagée retournant 0",
+      "En lançant le binaire avec chmod +x",
+      "En utilisant strings -n 10",
+      "En compressant le binaire avec upx -9"
+    ],
+    answer: 0,
+    explanation: "LD_PRELOAD charge notre fonction ptrace() personnalisée avant la libc, neutralisant le contrôle anti-debug."
+  },
+  {
+    id: 12,
+    block: "Bloc 5 • Méthodologie & Règlement CongoCTF",
+    question: "Lors de la préqualification CongoCTF 2026, vous repérez dans un binaire une chaîne suspecte CONGO{test_flag} dans un fichier annexe non référencé. Quelle est la bonne pratique ?",
+    options: [
+      "La soumettre immédiatement pour gagner du temps",
+      "L'ignorer tant que le flux d'exécution réel ne la valide pas, afin d'économiser le plafond strict de 10 essais",
+      "Scanner le serveur ctf.anssi.cg avec Nmap pour vérifier la base de données",
+      "Demander le flag à une autre équipe"
+    ],
+    answer: 1,
+    explanation: "Les compétitions 2026 placent des faux flags appâts ; chaque tentative erronée consomme l'un des 10 essais maximum autorisés."
   }
 ];
 
-const africaCompetitions = [
-  {
-    name: "CongoCTF 2026",
-    region: "Afrique Centrale",
-    org: "République du Congo (ANSSI & GTC)",
-    dates: "Préqual : 14 nov. (guide) / 1–2 déc. (portail) • Résultats : 6 déc. • Finale : 8–9 déc.",
-    format: "Phase 1 : QCM + mini-challenges (120 min) ; Finale : Jeopardy 2 jours (~14h) pour 40 équipes.",
-    insights: "100 % Cryptographie et Reverse Engineering ; 20 épreuves types documentées (ROT13/Strings jusqu'à ECDSA/Frida/VM).",
-    hours: 16,
-    teams: 40
-  },
-  {
-    name: "HackerLab 2026",
-    region: "Afrique de l'Ouest",
-    org: "Bénin / Continental (ASIN & CAF)",
-    dates: "Qualifs : dès le 17 août • Finale : 15–17 nov. (48h) à Cotonou",
-    format: "321 équipes en qualifs, 20 finalistes (80 talents) selon la presse locale.",
-    insights: "Reverse, Crypto, Forensics, Hardware, OSINT, LockPicking, IA, ICS/SCADA ; missions séquentielles et 68 puis 17 équipes bannies pour partage de flags.",
-    hours: 48,
-    teams: 321
-  },
-  {
-    name: "Securinets CTF Quals 2026",
-    region: "Afrique du Nord",
-    org: "Tunisie / International (Securinets INSAT)",
-    dates: "Qualifs : 17–18 oct. (36h) • Finale : 19–20 déc. à Tunis",
-    format: "Jeopardy en ligne (poids CTFtime ~85,12 ; 303 équipes classées, >1 000 inscrites).",
-    insights: "Crypto, Reverse, Pwn, Forensics, Hardware, OSINT, Web, Mobile ; prédiction de PRNG V8 (xorshift128+) et 10 faux flags anti-IA (dumppwn).",
-    hours: 36,
-    teams: 303
-  },
-  {
-    name: "CyberTalents (Regional, FDC & Bootcamp)",
-    region: "Afrique du Nord",
-    org: "Égypte / Afrique & Monde arabe",
-    dates: "Finale rég. : 7 fév. ; FDC Finals : 24 sept. ; Bootcamp : oct.",
-    format: "Équipes de 2–4 joueurs ; IA strictement interdite aux FDC Finals.",
-    insights: "Reverse ELF stripped (cmp al sous GDB/GEF, RC4), crypto classique/RSA/Feistel (genfei), reconnaissance web et CVE.",
-    hours: 24,
-    teams: 150
-  },
-  {
-    name: "Africa battleCTF 2026 Qualifier",
-    region: "Afrique de l'Est / Continental",
-    org: "Continental (BUG|PWN)",
-    dates: "Qualifs : 4 oct. – 4 nov. (31 jours)",
-    format: "Individuel en ligne avant finale live en duel sur une même machine.",
-    insights: "Pwn (ARMv7 ret2libc, CHERI heap UAF), Web, Vuln-research et OT/ICS.",
-    hours: 744,
-    teams: 120
-  },
-  {
-    name: "CTF Kenya & East African Competition",
-    region: "Afrique de l'Est / Continental",
-    org: "Kenya / Afrique de l'Est (ctf.africa)",
-    dates: "Finales nationales : 29–30 oct. (24h) ; Est-Africaine ouverte",
-    format: "400+ participants, 120+ challenges, dotation >10 000 $ annoncée.",
-    insights: "Web, Crypto, Forensics, Reverse/Binary Exploitation, Networking, Misc.",
-    hours: 24,
-    teams: 110
-  },
-  {
-    name: "primeCTF-Africa 2026",
-    region: "Afrique de l'Est / Continental",
-    org: "Continental (ex-picoCTF-Africa, hubs nationaux)",
-    dates: "Remise des prix : 10 juin",
-    format: "Hybride (lycées, universités, TVET), équipes de 2–5 dans +6 pays hôtes dont le Congo.",
-    insights: "Fondamentaux CTF (General Skills, Crypto, Reverse, Web, Forensics).",
-    hours: 48,
-    teams: 200
-  },
-  {
-    name: "IngeHack 2026 & BSides Algiers 2026",
-    region: "Afrique du Nord",
-    org: "Algérie (ESI-SBA / Shellmates)",
-    dates: "IngeHack : avr. (36h) • BSides Algiers : 17–19 déc.",
-    format: "Jeopardy en ligne/hybride ; dépôt GitHub public officiel pour IngeHack 2k26.",
-    insights: "Web security, Reverse Engineering et catégories Jeopardy classiques.",
-    hours: 36,
-    teams: 140
-  },
-  {
-    name: "MCSC v13",
-    region: "Afrique du Nord",
-    org: "Maroc (INSEC ENSIAS, Rabat)",
-    dates: "17–19 avril (piste officielle jusqu'au 20 matin)",
-    format: "Piste débutant (6–10h) + CTF officiel nocturne (12h, Jeopardy).",
-    insights: "Jeopardy multi-catégories et ateliers smart contracts.",
-    hours: 12,
-    teams: 95
-  },
-  {
-    name: "CYBER.EX 2026, Togo Cyber Arena, NDH Dakar & CEDEAO",
-    region: "Afrique de l'Ouest",
-    org: "Côte d'Ivoire, Togo, Sénégal, Gambie",
-    dates: "CEDEAO : avr. • CYBER.EX : 28–29 oct. • Togo : 19–20 nov. • Dakar : 4–5 déc.",
-    format: "Compétitions nationales en présentiel (étudiants et professionnels).",
-    insights: "Gestion de crise cyber et CTF Jeopardy ; aussi Epihack (21 fév.) et SANReN 2026/27 en Afrique du Sud.",
-    hours: 24,
-    teams: 80
-  }
-];
-
-const arsenalItems = [
+const challengesData = [
   {
     id: "C1",
-    domain: "Crypto",
-    title: "ROT13 / César",
-    diff: "Facile",
-    clue: "Chaîne PBATB{...}, indice « Jules ».",
-    method: "Décalage de 13 avec tr 'a-zA-Z' 'n-za-mN-ZA-M' ou CyberChef hors-ligne.",
-    note2026: "Courant en ouverture sur CyberTalents ; vérifier immédiatement que PBATB redevient CONGO."
-  },
-  {
-    id: "C10",
-    domain: "Crypto",
-    title: "Vigenère",
-    diff: "Facile",
-    clue: "Long texte chiffré alphabétique sans clé fournie.",
-    method: "Test de Kasiski / Indice de coïncidence pour trouver la longueur de clé, puis César par colonne (ou dCode.fr).",
-    note2026: "Isoler proprement chaque colonne (en ignorant espaces/ponctuation) avant l'analyse fréquentielle."
+    category: "Cryptographie",
+    difficulty: "Facile",
+    points: 75,
+    title: "C1 — Interception à Pointe-Noire",
+    story: "Une transmission radio interceptée entre deux relais contient un message chiffré par décalage alphabétique classique. Retrouvez le flag original.",
+    artifactName: "interception_pnr.txt",
+    artifactContent: "=== RAPPORT D'INTERCEPTION RADIO ===\nFrequence : 144.800 MHz\nTrame : PBATB{ebg13_rfg_yr_cerzvre_ersyrkr_2026}\nNote operateur : Decalage symetrique standard (Jules).",
+    hint: "Observez le préfixe PBATB{...} : chaque lettre est décalée de 13 positions dans l'alphabet (ROT13).",
+    decoyFlags: ["CONGO{test_flag}"],
+    flagHash: "79e0c69f6ed72398971a9cf3a14bdbf2943122a40f8220eb5f0606b6a5649f80"
   },
   {
     id: "C2",
-    domain: "Crypto",
-    title: "XOR à clé répétée",
-    diff: "Moyen",
-    clue: "Fichier binaire (cipher.bin), clé courte (ex. 5 octets).",
-    method: "Découpage data[i::5] et maximisation fréquentielle (etaoinsh) sur les 256 octets, ou attaque à texte clair connu sur CONGO{ via K = P XOR C.",
-    note2026: "Méthode confirmée sur CyberTalents (l0st k3y) pour retrouver les premiers octets d'une clé de longueur 6."
+    category: "Cryptographie",
+    difficulty: "Moyen",
+    points: 100,
+    title: "C2 — Balise XOR Répétée",
+    story: "Le script de chiffrement d'une balise télémétrique utilise un XOR cyclique avec une clé ASCII de 5 caractères. Vous disposez du flux hexadécimal intercepté et savez que le message commence par 'CONGO{'.",
+    artifactName: "balise_xor.py",
+    artifactContent: "# Flux hexadécimal intercepté :\ncipher_hex = '023d3b233d3a201a3736020d362336301b273c20200b1d2e'\n\n# Indice : la clé fait exactement 5 octets et le texte clair débute par b'CONGO{'\n# Calculez cle[i] = cipher[i] ^ plaintext[i] pour i in range(5) !",
+    hint: "XORez les 5 premiers octets du chiffré (02 3d 3b 23 3d) avec 'CONGO' (43 4f 4e 47 4f) pour retrouver la clé de 5 lettres, puis déchiffrez tout le message.",
+    decoyFlags: ["CONGO{fake_xor_key}"],
+    flagHash: "1398e3d97045cc1f648e919d0f6e33efad2b633317272984b445e30a462f376a"
   },
   {
     id: "C3",
-    domain: "Crypto",
-    title: "RSA exposant faible (e=3)",
-    diff: "Moyen",
-    clue: "Paramètres (n, e=3, c) sans padding, message court.",
-    method: "Si m³ < n, extraire la racine cubique entière exacte avec gmpy2.iroot(c, 3) puis long_to_bytes(m).",
-    note2026: "Pour les autres failles RSA classiques (petit module, facteurs proches de Fermat), lancer RsaCtfTool."
+    category: "Cryptographie",
+    difficulty: "Moyen",
+    points: 110,
+    title: "C3 — RSA sans Padding (e = 3)",
+    story: "Un module d'authentification embarqué chiffre un jeton court m à l'aide de RSA avec un exposant public e = 3 et sans aucun padding OAEP/PKCS#1.",
+    artifactName: "rsa_e3_params.py",
+    artifactContent: "n = 115792089237316195423570985008687907853269984665640564039457584007913129639937\ne = 3\nc = 1143083369324259023309026776138957351748857863718681226619773553602759148105471094801151048324193204970829753827370108126045452762247396890567760013004877\n\n# Comme m^3 < n, le modulo n n'a pas été appliqué !\n# Utilisez gmpy2.iroot(c, 3) ou une recherche binaire entière en Python, puis int.to_bytes().",
+    hint: "Puisque c < n, m est exactement la racine cubique entière de c. Convertissez ensuite l'entier m en octets (big-endian).",
+    decoyFlags: [],
+    flagHash: "e8c5b1f0cc1ff140c7021d14de9cd3be68aa1a8b55d6969b2243726e0c29e3cb"
   },
   {
     id: "C5",
-    domain: "Crypto",
-    title: "RSA module commun",
-    diff: "Difficile",
-    clue: "Même message m, même module n, deux exposants e1, e2 avec PGCD(e1, e2) = 1.",
-    method: "Euclide étendu (egcd) donnant e1·u + e2·v = 1, puis m ≡ C1^u · C2^v (mod n).",
-    note2026: "Si u < 0 ou v < 0, calculer d'abord l'inverse modulaire avec pow(C, -1, n) en Python."
-  },
-  {
-    id: "C4",
-    domain: "Crypto",
-    title: "AES-ECB Byte-at-a-Time",
-    diff: "Difficile",
-    clue: "Oracle chiffrant AES_ECB(input + flag) par blocs de 16 octets.",
-    method: "Via pwntools (remote), envoyer 'A' * (15 - (i % 16)) pour isoler l'octet cible en fin de bloc puis tester string.printable.",
-    note2026: "Confirmer d'abord le caractère déterministe des blocs de 16 octets propres au mode ECB."
-  },
-  {
-    id: "C7",
-    domain: "Crypto",
-    title: "Padding Oracle AES-CBC",
-    diff: "Difficile",
-    clue: "Serveur renvoyant 200 OK si padding PKCS#7 valide et 500 sinon.",
-    method: "Altérer l'IV octet par octet jusqu'au code 200 (padding 0x01) avec padbuster pour déduire le clair (Plaintext XOR IV).",
-    note2026: "Bien passer la taille de bloc (16 pour AES) et les paramètres exacts de cookie/encodage à padbuster."
-  },
-  {
-    id: "C8",
-    domain: "Crypto",
-    title: "Hash Length Extension",
-    diff: "Difficile",
-    clue: "Vérification SHA1(SECRET + message) (ou MD5/SHA256 Merkle-Damgård).",
-    method: "Forger un nouveau hash et le message paddé avec hashpump -s <hash> -d \"data\" -a \"admin=1\" -k <len_secret>.",
-    note2026: "Si la longueur du secret n'est pas donnée dans l'énoncé, itérer sur les longueurs plausibles (8 à 32)."
-  },
-  {
-    id: "C9",
-    domain: "Crypto",
-    title: "Diffie-Hellman faible",
-    diff: "Difficile",
-    clue: "Nombre premier p de 256 bits, clé publique A = g^a mod p interceptée.",
-    method: "Résoudre dans SageMath avec F = GF(p) puis discrete_log(A, g) (algorithmes Pohlig-Hellman / BSGS).",
-    note2026: "Nécessite SageMath opérationnel avant l'épreuve ; impraticable en Python pur naïf."
-  },
-  {
-    id: "C6",
-    domain: "Crypto",
-    title: "ECDSA Nonce Reuse",
-    diff: "Extrêmement difficile",
-    clue: "Deux signatures (r, s1) et (r, s2) partagent exactement la même valeur r.",
-    method: "Calculer k ≡ (z1 - z2)(s1 - s2)^(-1) mod n puis la clé privée d ≡ r^(-1)(s1·k - z1) mod n via pow(x, -1, n).",
-    note2026: "Vérifier que les empreintes z1, z2 correspondent bien aux deux messages signés et à l'ordre n de la courbe."
+    category: "Cryptographie",
+    difficulty: "Difficile",
+    points: 125,
+    title: "C5 — Double Transmission RSA (Module Commun)",
+    story: "Le même message secret m a été chiffré deux fois avec le même module n mais deux exposants publics premiers entre eux (e1 = 17 et e2 = 23). Appliquez l'attaque par module commun.",
+    artifactName: "common_modulus.py",
+    artifactContent: "n  = 119242362646608694225444248034454593849505501319950223570252711245650410948101\ne1 = 17\ne2 = 23\nc1 = 87504968096412361942897157438327613037069725410862408702181017987329894513483\nc2 = 64053363506154726179012246042573222230032189957582780872797531398412271728940\n\n# Rappel : trouvez u, v tels que e1*u + e2*v = 1 (avec u = -4, v = 3)\n# m = (pow(c1, u, n) * pow(c2, v, n)) % n",
+    hint: "Remarquez que 17 * (-4) + 23 * 3 = -68 + 69 = 1 ! En Python 3.8+, pow(c1, -4, n) calcule directement l'inverse modulaire à la puissance 4.",
+    decoyFlags: [],
+    flagHash: "0aa5fa69103c75a8f6f99f6ec5c6d4234389100a2c70f61dfbc26d0692313dc2"
   },
   {
     id: "R1",
-    domain: "Reverse",
-    title: "Strings sur ELF",
-    diff: "Facile",
-    clue: "Binaire ELF not stripped, mot de passe comparé en clair.",
-    method: "Exécuter file check_pass, strings check_pass | grep \"CONGO{\", ou ltrace sur strcmp.",
-    note2026: "Variante CyberTalents 2026 : binaire stripped comparant octet par octet via cmp al, 0x.., à extraire sous GDB/GEF (set disable-randomization on)."
-  },
-  {
-    id: "R5",
-    domain: "Reverse",
-    title: "Application .NET",
-    diff: "Facile",
-    clue: "Exécutable Windows C# / VB.NET compilé en code intermédiaire MSIL.",
-    method: "Décompilation directe quasi intégrale via dnSpy (Windows/Wine) ou AvaloniaILSpy (Linux).",
-    note2026: "Ne perdez pas de temps dans Ghidra sur du code managé .NET : ILSpy/dnSpy restitue le C# lisible."
-  },
-  {
-    id: "R2",
-    domain: "Reverse",
-    title: "Binaire UPX + Anti-Debug",
-    diff: "Moyen",
-    clue: "Exécutable lourd illisible qui quitte immédiatement sous GDB.",
-    method: "Décompresser avec upx -d, identifier ptrace(PTRACE_TRACEME), puis compiler long ptrace(...) { return 0; } et injecter via LD_PRELOAD=./hook.so.",
-    note2026: "Vérifier que kernel.yama.ptrace_scope vaut 0 sur le système hôte."
+    category: "Reverse Engineering",
+    difficulty: "Facile",
+    points: 75,
+    title: "R1 — Dump Mémoire d'un Binaire ELF",
+    story: "Vous avez extrait l'image hexadécimale de la section .rodata d'un binaire Linux. Attention : les développeurs ont laissé un faux flag appât pour piéger les soumissions précipitées.",
+    artifactName: "rodata_dump.hex",
+    artifactContent: "00001000: 4572 7265 7572 2064 6520 6c69 6365 6e63  Erreur de licenc\n00001010: 6500 434f 4e47 4f7b 6661 7578 5f66 6c61  e.CONGO{faux_fla\n00001020: 675f 6170 7061 745f 6961 7d00 4445 4255  g_appat_ia}.DEBU\n00001030: 475f 4f4b 3a20 434f 4e47 4f7b 726f 6461  G_OK: CONGO{roda\n00001040: 7461 5f73 7472 696e 6773 5f76 616c 6964  ta_strings_valid\n00001050: 657d 0000 0000 0000 0000 0000 0000 0000  e}..............",
+    hint: "Lisez attentivement les deux chaînes présentes dans le dump : ignorez le faux flag appât et soumettez celui précédé de DEBUG_OK.",
+    decoyFlags: ["CONGO{faux_flag_appat_ia}"],
+    flagHash: "42e8be8c28d98c4488022b5dc00733b0c46c9e8d31dcdd4d9b50300f6e29c19c"
   },
   {
     id: "R3",
-    domain: "Reverse",
-    title: "Bytecode Python .pyc",
-    diff: "Moyen",
-    clue: "Fichier Python compilé (.pyc).",
-    method: "Décompiler avec uncompyle6 ou decompyle3 (ou pycdc pour Python 3.10+, sinon le module standard dis).",
-    note2026: "Identifier l'en-tête magic number / version Python du bytecode pour choisir le bon décompilateur."
-  },
-  {
-    id: "R4",
-    domain: "Reverse",
-    title: "Patching Hexedit",
-    diff: "Moyen",
-    clue: "Vérification asymétrique de licence bloquant l'accès.",
-    method: "Repérer le saut conditionnel JZ (0x74) dans Ghidra/IDA et le patcher en JNZ (0x75) ou NOP (0x90) via hexedit.",
-    note2026: "Distinguer l'adresse virtuelle en mémoire de l'offset physique sur disque (via Cutter par ex.) avant d'éditer."
+    category: "Reverse Engineering",
+    difficulty: "Moyen",
+    points: 100,
+    title: "R3 — Désassemblage Bytecode Python (dis)",
+    story: "Un script de vérification a été compilé. Voici le désassemblage obtenu via le module Python dis. Reconstruisez la chaîne exacte attendue par check_flag().",
+    artifactName: "bytecode_dis.txt",
+    artifactContent: "  2           0 LOAD_CONST               1 ((75, 71, 70, 79, 71, 115, 104, 113, 124, 109, 107, 103, 108, 109, 91, 106, 113, 124, 109, 107, 103, 108, 109, 125))\n              2 STORE_FAST               1 (target)\n\n  3           4 LOAD_LISTCOMP            0 (<code object <listcomp>>)\n              6 LOAD_FAST                0 (user_input)\n              8 CALL_FUNCTION            1\n             10 LOAD_FAST                1 (target)\n             12 COMPARE_OP               2 (==)\n             14 RETURN_VALUE\n\nDisassembly of <code object <listcomp>>:\n  3           0 BUILD_LIST               0\n              2 LOAD_FAST                0 (.0)\n        >>    4 FOR_ITER                14 (to 20)\n              6 STORE_FAST               1 (c)\n              8 LOAD_GLOBAL              0 (ord)\n             10 LOAD_FAST                1 (c)\n             12 CALL_FUNCTION            1\n             14 LOAD_CONST               0 (8)\n             16 BINARY_XOR\n             18 LIST_APPEND              2\n        >>   20 RETURN_VALUE",
+    hint: "La compréhension de liste calcule [ord(c) ^ 8 for c in user_input] et le compare à target. Il suffit de faire chr(x ^ 8) sur chaque entier de target.",
+    decoyFlags: [],
+    flagHash: "c3d9ee62717f3a11a1e09ba9dd37e6ed8cd2a0a06fa649b8dd19be1f2c09e041"
   },
   {
     id: "R6",
-    domain: "Reverse",
-    title: "APK Android",
-    diff: "Moyen",
-    clue: "Archive mobile .apk contenant classes.dex.",
-    method: "Ouvrir dans jadx-gui, inspecter AndroidManifest.xml, suivre MainActivity pour trouver la routine AES/clé.",
-    note2026: "À ASCWG 2026 (Nothing Is Native), libnative.so était un leurre : le loader Java déchiffrait assets/update.bin (XOR 0x55 + rol 3) pour charger un hidden.dex par réflexion."
+    category: "Reverse Engineering",
+    difficulty: "Moyen",
+    points: 105,
+    title: "R6 — Décompilation Android (jadx-gui)",
+    story: "Après décompilation d'un APK Android avec jadx-gui, vous découvrez que libnative.so est vide et que la validation s'effectue dans MainActivity.java. Inversez la routine checkSecret().",
+    artifactName: "MainActivity.java",
+    artifactContent: "package cg.anssi.ctf.vault;\n\npublic class MainActivity {\n    // Table extraite de assets/config.bin\n    private static final int[] ENC = {\n        0x21, 0x2d, 0x2c, 0x25, 0x2d, 0x19, 0x08, 0x02, 0x09, 0x3d,\n        0x00, 0x0c, 0x06, 0x10, 0x0d, 0x0b, 0x06, 0x3d, 0x50, 0x52, 0x50, 0x54, 0x1f\n    };\n\n    public static boolean checkSecret(String input) {\n        if (input.length() != ENC.length) return false;\n        for (int i = 0; i < input.length(); i++) {\n            int val = (input.charAt(i) ^ 0x62);\n            if (val != ENC[i]) return false;\n        }\n        return true;\n    }\n}",
+    hint: "Chaque caractère de l'entrée est simplement XORé avec 0x62 puis comparé à ENC[i]. Calculez chr(b ^ 0x62) pour chaque octet de ENC.",
+    decoyFlags: [],
+    flagHash: "b64bf622a4e21a2d95fa89b79609474ef00c642bb442d1dd753e8c000ba5dd76"
   },
   {
     id: "R7",
-    domain: "Reverse",
-    title: "Solveur Z3",
-    diff: "Difficile",
-    clue: "Équations non linéaires ou bit-à-bit validant chaque caractère d'entrée.",
-    method: "Déclarer BitVec(f\"c_{i}\", 8) dans z3-solver, traduire les contraintes et appeler solver.check() == sat.",
-    note2026: "À ASCWG 2026 (The Ship of Theseus), malgré l'auto-modification du code, les tables de vérification restaient intactes dans .rodata pour Z3 (contrainte ASCII 0x21..0x7e)."
-  },
-  {
-    id: "R8",
-    domain: "Reverse",
-    title: "Binaire Go strippé",
-    diff: "Difficile",
-    clue: "Gros binaire Golang (~5 Mo) sans noms de fonctions.",
-    method: "Restaurer les symboles depuis la pclntab avec GoReSym ou Redress avant ouverture dans Ghidra/IDA.",
-    note2026: "Augmenter la RAM de Ghidra (-Xmx8G) pour les gros binaires Go/Rust ; sur Rust (ASCWG 2026), inverser les transformations octet par octet (rol/xor/add) sur la table cible."
-  },
-  {
-    id: "R9",
-    domain: "Reverse",
-    title: "Hooking Frida",
-    diff: "Extrêmement difficile",
-    clue: "Binaire obfusqué déchiffrant puis effaçant le flag en mémoire.",
-    method: "Repérer la fonction cible dans Ghidra et attacher Interceptor.attach (onLeave, Memory.readUtf8String(this.context.rax)) via frida -l hook.js -f ./binaire.",
-    note2026: "Aligner strictement les versions frida / frida-tools et maintenir ptrace_scope = 0."
-  },
-  {
-    id: "R10",
-    domain: "Reverse",
-    title: "VM Imbriquée",
-    diff: "Extrêmement difficile",
-    clue: "Jeu d'instructions custom et bytecode chiffré.",
-    method: "Lire la table d'opcodes dans .rodata pour écrire un désassembleur Python, puis tracer les registres avec Unicorn Engine.",
-    note2026: "Variante 2026 (Securinets ENIT LayerUp) : une VM de 117 octets non inversible directement a été résolue par recherche meet-in-the-middle."
+    category: "Reverse Engineering",
+    difficulty: "Difficile",
+    points: 110,
+    title: "R7 — Contraintes Arithmétiques & Solveur Z3",
+    story: "Un contrôleur de clé C vérifie un code interne de 10 caractères situé entre les accolades CONGO{...} via un système d'équations linéaires et de XOR.",
+    artifactName: "z3_verifier.c",
+    artifactContent: "// Le flag complet est CONGO{<10_caracteres>}\n// Soit k[0..9] les 10 octets ASCII à l'intérieur des accolades :\n// Contrainte 1 : k[0] == 'z' && k[1] == '3' && k[2] == '_'\n// Contrainte 2 : k[3] + k[4] == 216  && (k[3] ^ k[4]) == 18\n// Contrainte 3 : k[5] == '_' && k[6] == 's' && k[7] == 'a'\n// Contrainte 4 : k[8] == 't' && (k[9] ^ 0x20) == 0x11\n// Note : k[3] est une minuscule ('a'..'z').",
+    hint: "Résolvez k[3] + k[4] = 216 et k[3] ^ k[4] = 18 avec Z3 (ou en testant les lettres minuscules : 's' = 115, 'a' = 97 -> 115+97=212, essayez 'm'=109 et 'k'=107 -> 109+107=216 et 109^107=6, essayez 'u'=117 et 'g'=103 -> 117+103=220... testez avec Python/Z3 !), et k[9] = 0x11 ^ 0x20 = 0x31 ('1').",
+    decoyFlags: [],
+    flagHash: "38a9e3302b7b1f3a60e3bf73c51f5a2d65d1aa5069a94b828749e27b4f77a012"
   }
 ];
 
-const quizQuestions = [
-  {
-    block: "Bloc 1 • Codage & Arithmétique binaire",
-    q: "Sur une architecture x86_64 (little-endian), comment l'entier 32 bits 0x434f4e47 ('CONG') est-il stocké en mémoire d'adresse croissante ?",
-    options: ["43 4f 4e 47", "47 4e 4f 43", "4e 47 43 4f", "74 6e 6f 63"],
-    answer: 1,
-    explain: "En little-endian, l'octet de poids faible (0x47, 'G') est placé à l'adresse mémoire la plus basse : 47 4e 4f 43."
-  },
-  {
-    block: "Bloc 2 • Cryptographie symétrique & hachage",
-    q: "Quelle vulnérabilité permet de forger une empreinte valide pour SHA1(SECRET || message || padding || ajout) sans connaître SECRET ?",
-    options: ["Padding Oracle PKCS#7", "Nonce Reuse ECDSA", "Hash Length Extension (Merkle-Damgård)", "Attaque de Fermat sur RSA"],
-    answer: 2,
-    explain: "Les fonctions basées sur la construction de Merkle-Damgård (MD5, SHA-1, SHA-256) exposent leur état interne dans le digest, exploitable avec HashPump."
-  },
-  {
-    block: "Bloc 3 • Cryptographie asymétrique",
-    q: "En RSA, vous interceptez deux chiffrés C1 et C2 d'un même message m avec le même module n et deux exposants e1, e2 premiers entre eux. Quel outil mathématique permet de retrouver m ?",
-    options: ["Racine cubique entière (iroot)", "Identité de Bézout / Euclide étendu (egcd)", "Pohlig-Hellman dans GF(p)", "Analyse fréquentielle de Kasiski"],
-    answer: 1,
-    explain: "L'attaque par module commun utilise egcd(e1, e2) pour trouver u et v tels que e1·u + e2·v = 1, puis calcule C1^u · C2^v mod n."
-  },
-  {
-    block: "Bloc 4 • Anatomie des exécutables",
-    q: "Dans un binaire ELF Linux, quelle section contient généralement les chaînes de caractères constantes et les tables de vérification en lecture seule ?",
-    options: [".bss", ".plt", ".rodata", ".dynamic"],
-    answer: 2,
-    explain: "La section .rodata (Read-Only Data) stocke les constantes et chaînes littérales, souvent ciblées par strings ou Z3."
-  },
-  {
-    block: "Bloc 5 • Assembleur & Instrumentation Linux",
-    q: "Quel opcode x86 correspond à l'instruction conditionnelle JZ (Jump if Zero / Equal), fréquemment patchée en JNZ (0x75) ou NOP (0x90) ?",
-    options: ["0x74", "0xE8", "0xC3", "0xCC"],
-    answer: 0,
-    explain: "En x86, le saut relatif court JZ/JE correspond à 0x74, JNZ/JNE à 0x75 et NOP à 0x90."
-  },
-  {
-    block: "Bloc 5 • Débogage & Hooking",
-    q: "Quel outil trace uniquement les appels aux bibliothèques dynamiques (comme strcmp ou malloc) sans afficher tous les appels système du noyau ?",
-    options: ["strace", "ltrace", "upx -d", "jadx-gui"],
-    answer: 1,
-    explain: "ltrace intercepte les appels aux fonctions des bibliothèques partagées (libc), tandis que strace trace les syscalls du noyau."
-  }
-];
-
-const checklistData = [
-  "Tester l'accès au compte d'équipe sur ctf.anssi.cg/login avant le début de la fenêtre.",
-  "Vérifier l'environnement Python isolé (venv-ctf) : Crypto, ecdsa, pwn, z3, unicorn, frida.",
-  "Confirmer l'absence de conflit dans ~/.gdbinit (un seul plugin actif, ex. GEF) et ptrace_scope = 0.",
-  "Vérifier les outils d'analyse binaire et mobile : Ghidra (RAM -Xmx8G), jadx-gui, upx, hexedit, ILSpy/dnSpy.",
-  "Avoir SageMath et RsaCtfTool / HashPump / padbuster + CyberChef hors-ligne prêts.",
-  "Désigner le responsable QCM (Phase 1) et répartir les pôles Crypto et Reverse dans l'équipe Arc.",
-  "Rappeler la règle des 10 essais max par challenge : validation obligatoire par un pair avant envoi.",
-  "Préparer le gabarit de prise de notes (commandes, scripts, étapes) en vue d'une qualification en finale."
-];
-
-function wrapLabel(str) {
-  if (str.length <= 16) return str;
-  const words = str.split(" ");
-  const lines = [];
-  let current = "";
-  for (const w of words) {
-    if ((current + " " + w).trim().length <= 16) {
-      current = (current + " " + w).trim();
-    } else {
-      if (current) lines.push(current);
-      current = w;
-    }
-  }
-  if (current) lines.push(current);
-  return lines;
-}
-
-const navButtons = document.querySelectorAll(".nav-btn");
-const tabPanels = document.querySelectorAll(".tab-panel");
-
-navButtons.forEach(btn => {
-  btn.addEventListener("click", () => {
-    const target = btn.getAttribute("data-tab");
-    navButtons.forEach(b => {
-      b.classList.remove("active");
-      b.classList.add("bg-white", "text-slate-700");
-    });
-    btn.classList.add("active");
-    btn.classList.remove("bg-white", "text-slate-700");
-    tabPanels.forEach(panel => {
-      panel.classList.toggle("hidden", panel.id !== `tab-${target}`);
-    });
-  });
-});
-
-const phaseDetailEl = document.getElementById("phase-detail");
-const phaseBtns = document.querySelectorAll(".phase-btn");
-
-function renderPhase(idx) {
-  const p = phasesData[idx];
-  phaseDetailEl.innerHTML = `
-    <div class="font-bold text-slate-900 text-base">${p.title}</div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700">
-      <div class="bg-white p-3 rounded-lg border border-[#E7E2D8]">
-        <span class="font-bold text-teal-800 block mb-1">Action QCM / Coordination</span>
-        ${p.roleA}
-      </div>
-      <div class="bg-white p-3 rounded-lg border border-[#E7E2D8]">
-        <span class="font-bold text-teal-800 block mb-1">Action Mini-Challenges</span>
-        ${p.roleB}
-      </div>
-    </div>
-    <div class="text-xs font-medium text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-      ⚠️ <strong>Point de contrôle :</strong> ${p.warning}
-    </div>
-  `;
-  phaseBtns.forEach((b, i) => {
-    if (i === idx) {
-      b.className = "phase-btn text-left p-3 rounded-xl border-2 border-teal-700 bg-teal-50/70 transition";
-    } else {
-      b.className = "phase-btn text-left p-3 rounded-xl border border-[#E7E2D8] bg-white hover:bg-stone-50 transition";
-    }
-  });
-}
-
-phaseBtns.forEach(btn => {
-  btn.addEventListener("click", () => renderPhase(Number(btn.getAttribute("data-phase"))));
-});
-renderPhase(0);
-
-let remainingSeconds = 120 * 60;
-let timerInterval = null;
-const timerDisplay = document.getElementById("timer-display");
-const timerToggle = document.getElementById("timer-toggle");
-const timerReset = document.getElementById("timer-reset");
-
-function updateTimerText() {
-  const m = Math.floor(remainingSeconds / 60);
-  const s = remainingSeconds % 60;
-  timerDisplay.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
-timerToggle.addEventListener("click", () => {
-  if (timerInterval) {
-    clearInterval(timerInterval);
-    timerInterval = null;
-    timerToggle.textContent = "Reprendre";
-  } else {
-    timerToggle.textContent = "Pause";
-    timerInterval = setInterval(() => {
-      if (remainingSeconds > 0) {
-        remainingSeconds--;
-        updateTimerText();
-      } else {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-    }, 1000);
-  }
-});
-
-timerReset.addEventListener("click", () => {
-  clearInterval(timerInterval);
-  timerInterval = null;
-  remainingSeconds = 120 * 60;
-  timerToggle.textContent = "Démarrer";
-  updateTimerText();
-});
-
-const barCtx = document.getElementById("africaBarChart").getContext("2d");
-const barLabels = [
-  "CongoCTF 2026",
-  "HackerLab 2026",
-  "Securinets Quals",
-  "CyberTalents FDC",
-  "CTF Kenya / EA",
-  "primeCTF-Africa",
-  "IngeHack 2026",
-  "MCSC v13 Maroc"
-].map(wrapLabel);
-
-const barDatasets = {
-  hours: {
-    label: "Durée (heures)",
-    data: [16, 48, 36, 24, 24, 48, 36, 12],
-    bg: "#0F766E"
-  },
-  teams: {
-    label: "Équipes / Participants recensés",
-    data: [40, 321, 303, 150, 110, 200, 140, 95],
-    bg: "#B45309"
-  }
+const bonusChallenge = {
+  id: "BONUS",
+  category: "Bonus Expert",
+  difficulty: "Extrêmement difficile",
+  points: 150,
+  title: "BONUS — Le Coffre de Brazzaville (Machine Virtuelle & Chiffrement)",
+  story: "Ce challenge départage les équipes ex-aequo. Un exécutable embarque une mini-machine virtuelle à 3 opcodes (0x01: XOR_KEY, 0x02: ADD_INDEX, 0x03: SUB_CONST) qui transforme le flag d'entrée avant de le comparer au tampon cible dans .rodata. Inversez la machine virtuelle pour retrouver le flag.",
+  artifactName: "vm_coffre_brazza.py",
+  artifactContent: "# Programme VM extrait de .rodata :\n# Opération directe exécutée sur chaque octet b[i] du flag (i = 0 .. len-1) :\n# 1) b[i] = b[i] ^ 0x37\n# 2) b[i] = (b[i] + i) & 0xff\n# 3) b[i] = (b[i] - 0x05) & 0xff\n\nTARGET = [\n    0x6f, 0x74, 0x76, 0x6e, 0x77, 0x4a, 0x42, 0x5c, 0x6d, 0x4f, 0x57, 0x6f, 0x5a, 0x52,\n    0x5e, 0x72, 0x14, 0x16, 0x16, 0x1f, 0x57\n]\n\n# Pour inverser chaque octet TARGET[i] :\n# Étape inverse 3 : x = (TARGET[i] + 0x05) & 0xff\n# Étape inverse 2 : x = (x - i) & 0xff\n# Étape inverse 1 : orig = x ^ 0x37",
+  hint: "Appliquez exactement les 3 opérations inverses dans l'ordre 3 -> 2 -> 1 sur chaque élément TARGET[i] en Python.",
+  decoyFlags: [],
+  flagHash: "b6826be71d361d986be9bd8874ff751f6e3a76a12cd42c2a1a1d1139df912ef2"
 };
 
-const africaBarChart = new Chart(barCtx, {
-  type: "bar",
-  data: {
-    labels: barLabels,
-    datasets: [{
-      label: barDatasets.hours.label,
-      data: barDatasets.hours.data,
-      backgroundColor: barDatasets.hours.bg,
-      borderRadius: 6
-    }]
-  },
-  options: {
-    indexAxis: "y",
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        callbacks: {
-          title: (items) => items[0].label.replaceAll(",", " ")
-        }
+const npcTeams = [
+  { name: "CyberBrazza_Sec", base: 890 },
+  { name: "Kintélé_Root", base: 845 },
+  { name: "PotoPoto_Pwners", base: 790 },
+  { name: "Sangha_Crypto", base: 740 },
+  { name: "PointeNoire_CERT", base: 710 },
+  { name: "Marien_Ngouabi_0x1", base: 685 },
+  { name: "Brazza_Binary", base: 660 },
+  { name: "Congo_Guardians", base: 640 },
+  { name: "Pool_Hackers", base: 625 },
+  { name: "Likouala_Byte", base: 615 },
+  { name: "Niari_NetSec", base: 570 },
+  { name: "Cuvette_Cyber", base: 510 },
+  { name: "Oyo_Infosec", base: 430 },
+  { name: "Bouenza_Shield", base: 340 },
+  { name: "Plateaux_Bit", base: 210 }
+];
+
+const STORAGE_KEY = "congoctf_2026_arc_exam_v1";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    started: false,
+    secondsLeft: 120 * 60,
+    qcmAnswers: new Array(qcmBank.length).fill(null),
+    qcmSubmitted: false,
+    challenges: {}
+  };
+}
+
+let state = loadState();
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function getChalState(id) {
+  if (!state.challenges[id]) {
+    state.challenges[id] = { attempts: 0, solved: false, lastMessage: "", lastType: "" };
+  }
+  return state.challenges[id];
+}
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function computeScores() {
+  let qcmPts = 0;
+  let qcmCorrect = 0;
+  if (state.qcmSubmitted) {
+    qcmBank.forEach((q, idx) => {
+      if (state.qcmAnswers[idx] === q.answer) {
+        qcmPts += 10;
+        qcmCorrect++;
       }
-    },
-    scales: {
-      x: { grid: { color: "#F1ECE1" }, ticks: { color: "#475569", font: { size: 11 } } },
-      y: { grid: { display: false }, ticks: { color: "#1E293B", font: { size: 11 } } }
-    }
-  }
-});
-
-document.getElementById("africa-metric-select").addEventListener("change", (e) => {
-  const mode = e.target.value;
-  africaBarChart.data.datasets[0].label = barDatasets[mode].label;
-  africaBarChart.data.datasets[0].data = barDatasets[mode].data;
-  africaBarChart.data.datasets[0].backgroundColor = barDatasets[mode].bg;
-  africaBarChart.update();
-});
-
-const donutCtx = document.getElementById("africaDonutChart").getContext("2d");
-new Chart(donutCtx, {
-  type: "doughnut",
-  data: {
-    labels: [
-      "Reverse Engineering",
-      "Cryptographie",
-      "Web & API",
-      "Forensics & OSINT",
-      "Pwn / Binary",
-      "OT / Hardware / IA"
-    ].map(wrapLabel),
-    datasets: [{
-      data: [9, 8, 7, 5, 5, 3],
-      backgroundColor: ["#0F766E", "#B45309", "#334155", "#0D9488", "#D97706", "#78716C"],
-      borderWidth: 2,
-      borderColor: "#FFFFFF"
-    }]
-  },
-  options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    cutout: "60%",
-    plugins: {
-      legend: {
-        position: "right",
-        labels: { boxWidth: 12, font: { size: 11 }, color: "#334155" }
-      },
-      tooltip: {
-        callbacks: {
-          label: (ctx) => ` ${ctx.parsed} compétitions majeures sur 10`
-        }
-      }
-    }
-  }
-});
-
-const africaCardsEl = document.getElementById("africa-cards");
-const regionFilterEl = document.getElementById("region-filter");
-const africaSearchEl = document.getElementById("africa-search");
-
-function renderAfricaCards() {
-  const reg = regionFilterEl.value;
-  const q = africaSearchEl.value.trim().toLowerCase();
-  const filtered = africaCompetitions.filter(c => {
-    const matchReg = reg === "ALL" || c.region === reg;
-    const blob = `${c.name} ${c.org} ${c.format} ${c.insights}`.toLowerCase();
-    return matchReg && (!q || blob.includes(q));
-  });
-
-  if (!filtered.length) {
-    africaCardsEl.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-500">Aucune compétition ne correspond à ce filtre.</div>`;
-    return;
-  }
-
-  africaCardsEl.innerHTML = filtered.map(c => `
-    <article class="rounded-xl border border-[#E7E2D8] bg-stone-50/60 p-4 flex flex-col justify-between gap-3">
-      <div>
-        <div class="flex items-start justify-between gap-2">
-          <h4 class="font-bold text-slate-900 text-base">${c.name}</h4>
-          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-800 border border-teal-200 whitespace-nowrap">${c.region}</span>
-        </div>
-        <div class="text-xs font-medium text-slate-500 mt-0.5">${c.org}</div>
-        <div class="text-xs text-amber-900 bg-amber-50/80 border border-amber-200/80 rounded-lg px-2.5 py-1.5 mt-2">
-          📅 ${c.dates}
-        </div>
-        <p class="text-xs text-slate-700 mt-2.5 leading-relaxed"><strong>Format :</strong> ${c.format}</p>
-      </div>
-      <div class="text-xs text-slate-700 bg-white border border-[#E7E2D8] rounded-lg p-3 leading-relaxed">
-        <span class="font-bold text-teal-900">🔬 Enseignements techniques :</span> ${c.insights}
-      </div>
-    </article>
-  `).join("");
-}
-
-regionFilterEl.addEventListener("change", renderAfricaCards);
-africaSearchEl.addEventListener("input", renderAfricaCards);
-renderAfricaCards();
-
-let activeDomain = "ALL";
-const arsenalGridEl = document.getElementById("arsenal-grid");
-const diffFilterEl = document.getElementById("diff-filter");
-const arsenalSearchEl = document.getElementById("arsenal-search");
-
-function badgeClass(diff) {
-  if (diff === "Facile") return "bg-emerald-50 text-emerald-800 border-emerald-200";
-  if (diff === "Moyen") return "bg-sky-50 text-sky-800 border-sky-200";
-  if (diff === "Difficile") return "bg-amber-50 text-amber-900 border-amber-200";
-  return "bg-rose-50 text-rose-900 border-rose-200";
-}
-
-function renderArsenal() {
-  const diff = diffFilterEl.value;
-  const q = arsenalSearchEl.value.trim().toLowerCase();
-  const filtered = arsenalItems.filter(item => {
-    const matchDom = activeDomain === "ALL" || item.domain === activeDomain;
-    const matchDiff = diff === "ALL" || item.diff === diff;
-    const blob = `${item.id} ${item.title} ${item.clue} ${item.method} ${item.note2026}`.toLowerCase();
-    return matchDom && matchDiff && (!q || blob.includes(q));
-  });
-
-  if (!filtered.length) {
-    arsenalGridEl.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-500">Aucun profil d'épreuve trouvé pour ces critères.</div>`;
-    return;
-  }
-
-  arsenalGridEl.innerHTML = filtered.map(item => `
-    <article class="card-surface rounded-xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
-      <div>
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 text-xs font-extrabold rounded bg-slate-900 text-white">${item.id}</span>
-            <span class="text-xs font-semibold text-slate-500">${item.domain === "Crypto" ? "🔐 Cryptographie" : "⚙️ Reverse"}</span>
-          </div>
-          <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full border ${badgeClass(item.diff)}">${item.diff}</span>
-        </div>
-        <h3 class="text-base font-bold text-slate-900">${item.title}</h3>
-        <p class="text-xs text-slate-600 mt-1.5"><strong>Indice / Symptôme :</strong> ${item.clue}</p>
-        <div class="mt-2.5 p-3 rounded-lg bg-stone-50 border border-[#E7E2D8] text-xs text-slate-800 leading-relaxed">
-          <strong class="text-teal-900">⚡ Méthode &amp; Outil :</strong> ${item.method}
-        </div>
-      </div>
-      <div class="text-xs text-amber-950 bg-amber-50/70 border border-amber-200/80 rounded-lg px-3 py-2 leading-relaxed">
-        <strong>📌 Retour CTF 2026 &amp; Vigilance :</strong> ${item.note2026}
-      </div>
-    </article>
-  `).join("");
-}
-
-document.querySelectorAll(".domain-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    activeDomain = btn.getAttribute("data-domain");
-    document.querySelectorAll(".domain-btn").forEach(b => {
-      b.className = "domain-btn px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E7E2D8] bg-stone-50 text-slate-700 hover:bg-stone-100";
     });
-    btn.className = "domain-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-800 text-white";
-    renderArsenal();
+  }
+
+  let cryptoPts = 0;
+  let reversePts = 0;
+  let solvedMain = 0;
+  let totalAttempts = 0;
+  let rejectedAttempts = 0;
+
+  challengesData.forEach(c => {
+    const cs = getChalState(c.id);
+    totalAttempts += cs.attempts;
+    rejectedAttempts += cs.solved ? Math.max(0, cs.attempts - 1) : cs.attempts;
+    if (cs.solved) {
+      solvedMain++;
+      if (c.category === "Cryptographie") cryptoPts += c.points;
+      else reversePts += c.points;
+    }
   });
+
+  const bs = getChalState(bonusChallenge.id);
+  totalAttempts += bs.attempts;
+  rejectedAttempts += bs.solved ? Math.max(0, bs.attempts - 1) : bs.attempts;
+  const bonusPts = bs.solved ? bonusChallenge.points : 0;
+
+  return {
+    qcmPts,
+    qcmCorrect,
+    cryptoPts,
+    reversePts,
+    bonusPts,
+    total: qcmPts + cryptoPts + reversePts + bonusPts,
+    solvedMain,
+    bonusSolved: bs.solved,
+    totalAttempts,
+    rejectedAttempts
+  };
+}
+
+let timerHandle = null;
+const examTimerEl = document.getElementById("exam-timer");
+const startExamBtn = document.getElementById("start-exam-btn");
+const examStatusBadge = document.getElementById("exam-status-badge");
+
+function formatSeconds(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function startCountdown() {
+  if (timerHandle) return;
+  state.started = true;
+  saveState();
+  updateTimerUI();
+  timerHandle = setInterval(() => {
+    if (state.secondsLeft > 0) {
+      state.secondsLeft--;
+      examTimerEl.textContent = formatSeconds(state.secondsLeft);
+      if (state.secondsLeft % 5 === 0) saveState();
+    } else {
+      clearInterval(timerHandle);
+      timerHandle = null;
+      examStatusBadge.textContent = "Temps écoulé";
+      examStatusBadge.className = "px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-900 border border-rose-300";
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  examTimerEl.textContent = formatSeconds(state.secondsLeft);
+  if (state.started) {
+    examStatusBadge.textContent = "Épreuve en cours";
+    examStatusBadge.className = "px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300";
+    startExamBtn.textContent = "Chrono actif";
+    startExamBtn.disabled = true;
+    startExamBtn.className = "ml-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-700 text-white cursor-default";
+  } else {
+    examStatusBadge.textContent = "En attente";
+    examStatusBadge.className = "px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-900 border border-amber-300";
+    startExamBtn.textContent = "Lancer l'épreuve";
+    startExamBtn.disabled = false;
+    startExamBtn.className = "ml-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition";
+  }
+}
+
+startExamBtn.addEventListener("click", startCountdown);
+document.getElementById("cta-start-now").addEventListener("click", () => {
+  startCountdown();
+  switchView("qcm");
 });
-diffFilterEl.addEventListener("change", renderArsenal);
-arsenalSearchEl.addEventListener("input", renderArsenal);
-renderArsenal();
 
-const quizContainerEl = document.getElementById("quiz-container");
-const quizScoreEl = document.getElementById("quiz-score");
-let userAnswers = new Array(quizQuestions.length).fill(null);
+document.getElementById("reset-all-progress").addEventListener("click", () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  localStorage.removeItem(STORAGE_KEY);
+  state = loadState();
+  updateTimerUI();
+  renderAll();
+});
 
-function renderQuiz() {
-  const score = userAnswers.reduce((acc, val, idx) => acc + (val === quizQuestions[idx].answer ? 1 : 0), 0);
-  quizScoreEl.textContent = `Score : ${score} / ${quizQuestions.length}`;
+const navTabs = document.querySelectorAll(".nav-tab");
+const viewSections = document.querySelectorAll(".view-section");
 
-  quizContainerEl.innerHTML = quizQuestions.map((qItem, qIdx) => {
-    const chosen = userAnswers[qIdx];
-    const optionsHtml = qItem.options.map((opt, oIdx) => {
-      let cls = "border-[#E7E2D8] bg-white hover:bg-stone-50 text-slate-800";
-      if (chosen !== null) {
-        if (oIdx === qItem.answer) cls = "border-emerald-600 bg-emerald-50 text-emerald-950 font-semibold";
-        else if (oIdx === chosen) cls = "border-rose-500 bg-rose-50 text-rose-950";
-        else cls = "border-[#E7E2D8] bg-stone-50 text-slate-400";
+function switchView(viewName) {
+  navTabs.forEach(t => {
+    const active = t.getAttribute("data-view") === viewName;
+    t.classList.toggle("active", active);
+    if (!active) {
+      t.classList.add("bg-white", "text-slate-700");
+    } else {
+      t.classList.remove("bg-white", "text-slate-700");
+    }
+  });
+  viewSections.forEach(sec => {
+    sec.classList.toggle("hidden", sec.id !== `view-${viewName}`);
+  });
+  if (viewName === "scoreboard") updateScoreboardAndChart();
+}
+
+navTabs.forEach(tab => {
+  tab.addEventListener("click", () => switchView(tab.getAttribute("data-view")));
+});
+
+function renderQCM() {
+  const navGrid = document.getElementById("qcm-nav-grid");
+  const qcmList = document.getElementById("qcm-list");
+  const statusPill = document.getElementById("qcm-status-pill");
+  const submitBtn = document.getElementById("submit-qcm-btn");
+
+  const answeredCount = state.qcmAnswers.filter(a => a !== null).length;
+  document.getElementById("nav-qcm-count").textContent = `${answeredCount}/${qcmBank.length}`;
+
+  if (state.qcmSubmitted) {
+    const scores = computeScores();
+    statusPill.textContent = `Noté : ${scores.qcmPts} / 120 pts (${scores.qcmCorrect}/12)`;
+    statusPill.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200";
+    submitBtn.textContent = "QCM validé";
+    submitBtn.disabled = true;
+    submitBtn.className = "px-4 py-2 rounded-xl bg-stone-200 text-slate-500 text-xs sm:text-sm font-bold cursor-not-allowed";
+  } else {
+    statusPill.textContent = `${answeredCount} / ${qcmBank.length} répondues`;
+    statusPill.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 text-slate-700 border border-[#E2DDD2]";
+    submitBtn.textContent = "Valider et noter le QCM";
+    submitBtn.disabled = false;
+    submitBtn.className = "px-4 py-2 rounded-xl bg-teal-800 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition";
+  }
+
+  navGrid.innerHTML = qcmBank.map((q, idx) => {
+    const ans = state.qcmAnswers[idx];
+    let cls = "bg-stone-100 text-slate-600 border-[#E2DDD2]";
+    if (state.qcmSubmitted) {
+      cls = ans === q.answer ? "bg-emerald-600 text-white border-emerald-600" : "bg-rose-600 text-white border-rose-600";
+    } else if (ans !== null) {
+      cls = "bg-teal-800 text-white border-teal-800";
+    }
+    return `<a href="#qcm-item-${q.id}" class="w-8 h-8 rounded-lg border text-xs font-bold flex items-center justify-center ${cls}">${q.id}</a>`;
+  }).join("");
+
+  qcmList.innerHTML = qcmBank.map((q, qIdx) => {
+    const chosen = state.qcmAnswers[qIdx];
+    const opts = q.options.map((opt, oIdx) => {
+      let btnCls = "border-[#E2DDD2] bg-white hover:bg-stone-50 text-slate-800";
+      if (!state.qcmSubmitted) {
+        if (chosen === oIdx) btnCls = "border-teal-700 bg-teal-50 text-teal-950 font-semibold ring-1 ring-teal-700";
+      } else {
+        if (oIdx === q.answer) btnCls = "border-emerald-600 bg-emerald-50 text-emerald-950 font-bold";
+        else if (oIdx === chosen) btnCls = "border-rose-500 bg-rose-50 text-rose-950";
+        else btnCls = "border-[#E2DDD2] bg-stone-50 text-slate-400";
       }
       return `
-        <button type="button" data-q="${qIdx}" data-o="${oIdx}" ${chosen !== null ? "disabled" : ""} class="quiz-opt w-full text-left px-3 py-2 rounded-lg border text-xs transition ${cls}">
-          ${String.fromCharCode(65 + oIdx)}. ${opt}
+        <button type="button" data-qidx="${qIdx}" data-oidx="${oIdx}" ${state.qcmSubmitted ? "disabled" : ""} class="qcm-choice w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition ${btnCls}">
+          <span class="font-bold mr-1.5">${String.fromCharCode(65 + oIdx)}.</span> ${opt}
         </button>
       `;
     }).join("");
 
-    const feedbackHtml = chosen !== null ? `
-      <div class="mt-2 text-xs px-3 py-2 rounded-lg ${chosen === qItem.answer ? "bg-emerald-50 text-emerald-900 border border-emerald-200" : "bg-amber-50 text-amber-950 border border-amber-200"}">
-        ${chosen === qItem.answer ? "✅ Correct !" : "❌ À revoir."} ${qItem.explain}
+    const correction = state.qcmSubmitted ? `
+      <div class="mt-3 p-3 rounded-xl text-xs leading-relaxed ${chosen === q.answer ? "bg-emerald-50 text-emerald-900 border border-emerald-200" : "bg-amber-50 text-amber-950 border border-amber-200"}">
+        <strong>${chosen === q.answer ? "✅ Bonne réponse (+10 pts) :" : "❌ Réponse incorrecte :"}</strong> ${q.explanation}
       </div>
     ` : "";
 
     return `
-      <div class="rounded-xl border border-[#E7E2D8] bg-stone-50/50 p-4 space-y-2.5">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-teal-800">${qItem.block}</div>
-        <div class="text-sm font-semibold text-slate-900">${qIdx + 1}. ${qItem.q}</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optionsHtml}</div>
-        ${feedbackHtml}
-      </div>
+      <article id="qcm-item-${q.id}" class="card-panel rounded-2xl p-5 shadow-sm scroll-mt-32">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-800">${q.block}</span>
+          <span class="text-xs font-semibold text-slate-400">Question ${q.id} / ${qcmBank.length}</span>
+        </div>
+        <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-3">${q.id}. ${q.question}</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${opts}</div>
+        ${correction}
+      </article>
     `;
   }).join("");
 
-  document.querySelectorAll(".quiz-opt").forEach(btn => {
+  document.querySelectorAll(".qcm-choice").forEach(btn => {
     btn.addEventListener("click", () => {
-      const qIdx = Number(btn.getAttribute("data-q"));
-      const oIdx = Number(btn.getAttribute("data-o"));
-      if (userAnswers[qIdx] === null) {
-        userAnswers[qIdx] = oIdx;
-        renderQuiz();
+      if (state.qcmSubmitted) return;
+      if (!state.started) startCountdown();
+      const qIdx = Number(btn.getAttribute("data-qidx"));
+      const oIdx = Number(btn.getAttribute("data-oidx"));
+      state.qcmAnswers[qIdx] = oIdx;
+      saveState();
+      renderQCM();
+    });
+  });
+}
+
+document.getElementById("submit-qcm-btn").addEventListener("click", () => {
+  if (state.qcmSubmitted) return;
+  if (!state.started) startCountdown();
+  state.qcmSubmitted = true;
+  saveState();
+  renderAll();
+});
+
+let currentChalFilter = "ALL";
+
+function downloadArtifact(filename, content) {
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function buildChallengeCardHtml(ch) {
+  const cs = getChalState(ch.id);
+  const remaining = Math.max(0, 10 - cs.attempts);
+  const locked = !cs.solved && remaining === 0;
+
+  let statusBadge = `<span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-stone-100 text-slate-700 border border-[#E2DDD2]">À résoudre • ${ch.points} pts</span>`;
+  if (cs.solved) {
+    statusBadge = `<span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">✓ Validé (+${ch.points} pts)</span>`;
+  } else if (locked) {
+    statusBadge = `<span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-900 border border-rose-300">🔒 Bloqué (10/10 essais)</span>`;
+  }
+
+  let feedbackBanner = "";
+  if (cs.lastMessage) {
+    const fCls = cs.lastType === "success"
+      ? "bg-emerald-50 text-emerald-900 border-emerald-200"
+      : cs.lastType === "decoy"
+      ? "bg-amber-50 text-amber-950 border-amber-300"
+      : "bg-rose-50 text-rose-900 border-rose-200";
+    feedbackBanner = `<div class="text-xs font-medium px-3 py-2 rounded-lg border ${fCls}">${cs.lastMessage}</div>`;
+  }
+
+  return `
+    <article class="card-panel rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4 ${cs.solved ? "ring-1 ring-emerald-500/50" : ""}">
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-xs font-extrabold rounded bg-slate-900 text-white">${ch.id}</span>
+            <span class="text-xs font-semibold text-slate-500">${ch.category} • ${ch.difficulty}</span>
+          </div>
+          ${statusBadge}
+        </div>
+
+        <h3 class="text-base sm:text-lg font-bold text-slate-900">${ch.title}</h3>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${ch.story}</p>
+
+        <div class="rounded-xl border border-[#E2DDD2] bg-stone-50 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="code-box text-xs font-bold text-slate-800">📄 ${ch.artifactName}</span>
+            <button type="button" data-dl="${ch.id}" class="dl-artifact-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-[#E2DDD2] hover:bg-stone-100 text-teal-900 transition">
+              ⬇ Télécharger le fichier
+            </button>
+          </div>
+          <pre class="code-box text-[11px] leading-relaxed text-slate-800 bg-white border border-[#E2DDD2] rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap">${ch.artifactContent}</pre>
+        </div>
+
+        <details class="text-xs text-slate-600">
+          <summary class="cursor-pointer font-semibold text-amber-800 hover:underline">💡 Afficher un indice méthodologique</summary>
+          <p class="mt-1.5 p-2.5 rounded-lg bg-amber-50/70 border border-amber-200 text-amber-950 leading-relaxed">${ch.hint}</p>
+        </details>
+      </div>
+
+      <div class="pt-3 border-t border-[#E2DDD2] space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-500">Tentatives : <strong>${cs.attempts} / 10</strong></span>
+          <span class="${remaining <= 3 && !cs.solved ? "text-rose-700 font-bold" : "text-slate-500"}">${cs.solved ? "Flag enregistré" : `${remaining} essai(s) restant(s)`}</span>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="flag-input-${ch.id}" placeholder="CONGO{...}" ${cs.solved || locked ? "disabled" : ""} class="code-box flex-1 rounded-xl border border-[#E2DDD2] bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-teal-700 disabled:bg-stone-100 disabled:text-slate-400">
+          <button type="button" data-submit-flag="${ch.id}" ${cs.solved || locked ? "disabled" : ""} class="submit-flag-btn px-4 py-2 rounded-xl bg-teal-800 hover:bg-teal-700 disabled:bg-stone-300 text-white text-xs font-bold transition">
+            Soumettre
+          </button>
+        </div>
+        ${feedbackBanner}
+      </div>
+    </article>
+  `;
+}
+
+function findChallengeById(id) {
+  if (id === bonusChallenge.id) return bonusChallenge;
+  return challengesData.find(c => c.id === id);
+}
+
+async function handleFlagSubmission(id) {
+  const ch = findChallengeById(id);
+  if (!ch) return;
+  const cs = getChalState(id);
+  if (cs.solved || cs.attempts >= 10) return;
+
+  const inputEl = document.getElementById(`flag-input-${id}`);
+  const rawVal = (inputEl ? inputEl.value : "").trim();
+  if (!rawVal) return;
+
+  if (!state.started) startCountdown();
+
+  cs.attempts++;
+  const digest = await sha256Hex(rawVal);
+
+  if (digest === ch.flagHash) {
+    cs.solved = true;
+    cs.lastType = "success";
+    cs.lastMessage = `🎉 Flag valide ! +${ch.points} points crédités à l'équipe Arc.`;
+  } else if (ch.decoyFlags && ch.decoyFlags.includes(rawVal)) {
+    cs.lastType = "decoy";
+    cs.lastMessage = `⚠️ Piège ! "${rawVal}" est un faux flag appât. Il vous reste ${10 - cs.attempts} essai(s).`;
+  } else if (!rawVal.startsWith("CONGO{") || !rawVal.endsWith("}")) {
+    cs.lastType = "error";
+    cs.lastMessage = `❌ Format invalide : le flag doit impérativement être encadré par CONGO{...}. (${10 - cs.attempts} essai(s) restant(s))`;
+  } else {
+    cs.lastType = "error";
+    cs.lastMessage = `❌ Flag incorrect. Vérifiez votre calcul/décodage. (${10 - cs.attempts} essai(s) restant(s))`;
+  }
+
+  saveState();
+  renderAll();
+}
+
+function renderChallenges() {
+  const grid = document.getElementById("challenges-grid");
+  const bonusContainer = document.getElementById("bonus-container");
+
+  const filtered = challengesData.filter(c => currentChalFilter === "ALL" || c.category === currentChalFilter);
+  grid.innerHTML = filtered.map(buildChallengeCardHtml).join("");
+  bonusContainer.innerHTML = buildChallengeCardHtml(bonusChallenge);
+
+  document.querySelectorAll(".dl-artifact-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ch = findChallengeById(btn.getAttribute("data-dl"));
+      if (ch) downloadArtifact(ch.artifactName, ch.artifactContent);
+    });
+  });
+
+  document.querySelectorAll(".submit-flag-btn").forEach(btn => {
+    btn.addEventListener("click", () => handleFlagSubmission(btn.getAttribute("data-submit-flag")));
+  });
+
+  document.querySelectorAll("input[id^='flag-input-']").forEach(inp => {
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const id = inp.id.replace("flag-input-", "");
+        handleFlagSubmission(id);
       }
     });
   });
 }
 
-document.getElementById("quiz-reset").addEventListener("click", () => {
-  userAnswers = new Array(quizQuestions.length).fill(null);
-  renderQuiz();
-});
-renderQuiz();
-
-const checklistEl = document.getElementById("checklist-items");
-const checklistProgressEl = document.getElementById("checklist-progress");
-const checkedState = new Array(checklistData.length).fill(false);
-
-function renderChecklist() {
-  const count = checkedState.filter(Boolean).length;
-  checklistProgressEl.textContent = `${count}/${checklistData.length} validés`;
-
-  checklistEl.innerHTML = checklistData.map((label, idx) => `
-    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border ${checkedState[idx] ? "bg-teal-50/60 border-teal-200 text-slate-500 line-through" : "bg-stone-50 border-[#E7E2D8] text-slate-700"} cursor-pointer transition">
-      <input type="checkbox" data-check="${idx}" ${checkedState[idx] ? "checked" : ""} class="mt-0.5 accent-teal-700 rounded">
-      <span class="leading-relaxed">${label}</span>
-    </label>
-  `).join("");
-
-  checklistEl.querySelectorAll("input[type='checkbox']").forEach(cb => {
-    cb.addEventListener("change", () => {
-      checkedState[Number(cb.getAttribute("data-check"))] = cb.checked;
-      renderChecklist();
+document.querySelectorAll(".cfilter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentChalFilter = btn.getAttribute("data-cfilter");
+    document.querySelectorAll(".cfilter-btn").forEach(b => {
+      b.className = "cfilter-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-[#E2DDD2] bg-white text-slate-700";
     });
+    btn.className = "cfilter-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-800 text-white";
+    renderChallenges();
+  });
+});
+
+document.querySelectorAll(".tool-run").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const mode = btn.getAttribute("data-tool");
+    const val = document.getElementById("tool-input").value.trim();
+    const out = document.getElementById("tool-output");
+    if (!val) {
+      out.textContent = "Veuillez saisir une valeur à convertir.";
+      return;
+    }
+    try {
+      if (mode === "b64") {
+        out.textContent = atob(val);
+      } else if (mode === "hex") {
+        const clean = val.replace(/[^0-9a-fA-F]/g, "");
+        let res = "";
+        for (let i = 0; i < clean.length; i += 2) {
+          res += String.fromCharCode(parseInt(clean.substr(i, 2), 16));
+        }
+        out.textContent = res;
+      } else if (mode === "rot13") {
+        out.textContent = val.replace(/[a-zA-Z]/g, c => {
+          const base = c <= "Z" ? 65 : 97;
+          return String.fromCharCode(((c.charCodeAt(0) - base + 13) % 26) + base);
+        });
+      } else if (mode === "xor") {
+        const clean = val.replace(/[^0-9a-fA-F]/g, "");
+        const bytes = [];
+        for (let i = 0; i < clean.length; i += 2) bytes.push(parseInt(clean.substr(i, 2), 16));
+        const lines = [];
+        for (let k = 0; k < 256; k++) {
+          const decoded = bytes.map(b => String.fromCharCode(b ^ k)).join("");
+          if (decoded.includes("CONGO") || /^[\x20-\x7e]+$/.test(decoded)) {
+            lines.push(`Clé 0x${k.toString(16).padStart(2, "0")} (${k}) : ${decoded}`);
+          }
+        }
+        out.textContent = lines.length ? lines.slice(0, 25).join("\n") : "Aucune chaîne ASCII lisible trouvée sur 1 octet.";
+      }
+    } catch (err) {
+      out.textContent = "Erreur de décodage : vérifiez le format d'entrée.";
+    }
+  });
+});
+
+let breakdownChart = null;
+
+function updateScoreboardAndChart() {
+  const sc = computeScores();
+  const tbody = document.getElementById("scoreboard-body");
+
+  const board = [
+    ...npcTeams.map(t => ({ name: t.name, points: t.base, isArc: false })),
+    { name: "Arc (Votre équipe)", points: sc.total, isArc: true }
+  ].sort((a, b) => b.points - a.points);
+
+  const arcIndex = board.findIndex(x => x.isArc);
+  const rank = arcIndex + 1;
+  const qualified = sc.total >= 620;
+
+  document.getElementById("stat-total-score").textContent = `${sc.total} pts`;
+  document.getElementById("stat-qualif-badge").textContent = qualified
+    ? "✅ Qualifiable Top 40 (Seuil 620 pts atteint !)"
+    : `Objectif Top 40 : encore ${620 - sc.total} pts requis`;
+  document.getElementById("stat-qualif-badge").className = qualified
+    ? "text-xs font-bold text-emerald-700 mt-1"
+    : "text-xs font-semibold text-amber-700 mt-1";
+
+  document.getElementById("stat-rank").textContent = `${rank}e / ${board.length}`;
+  document.getElementById("stat-solved").textContent = `${sc.solvedMain + (sc.bonusSolved ? 1 : 0)} / 9`;
+  document.getElementById("stat-qcm-summary").textContent = state.qcmSubmitted
+    ? `QCM : ${sc.qcmCorrect}/12 (${sc.qcmPts} pts)`
+    : "QCM : non soumis";
+  document.getElementById("stat-attempts").textContent = `${sc.totalAttempts}`;
+  document.getElementById("stat-bad-attempts").textContent = `${sc.rejectedAttempts} essai(s) rejeté(s)`;
+
+  tbody.innerHTML = board.map((row, idx) => {
+    const pos = idx + 1;
+    const isQualif = row.points >= 620;
+    return `
+      <tr class="${row.isArc ? "bg-teal-50 font-bold text-teal-950" : "text-slate-700"}">
+        <td class="py-2 px-3">#${pos}</td>
+        <td class="py-2 px-3">${row.name}</td>
+        <td class="py-2 px-3 font-mono font-bold">${row.points} pts</td>
+        <td class="py-2 px-3">
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isQualif ? "bg-emerald-100 text-emerald-900" : "bg-stone-100 text-slate-600"}">
+            ${isQualif ? "Qualifié Finale" : "Liste d'attente"}
+          </span>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  const ctx = document.getElementById("scoreBreakdownChart").getContext("2d");
+  if (breakdownChart) breakdownChart.destroy();
+  breakdownChart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: ["QCM (120)", "Crypto (410)", "Reverse (390)", "Bonus Expert (150)"],
+      datasets: [
+        {
+          label: "Points obtenus (Arc)",
+          data: [sc.qcmPts, sc.cryptoPts, sc.reversePts, sc.bonusPts],
+          backgroundColor: "#0F766E",
+          borderRadius: 6
+        },
+        {
+          label: "Maximum disponible",
+          data: [120, 410, 390, 150],
+          backgroundColor: "#E2DDD2",
+          borderRadius: 6
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { grid: { display: false }, ticks: { color: "#1E293B", font: { size: 11 } } },
+        y: { beginAtZero: true, max: 450, grid: { color: "#F1ECE1" }, ticks: { color: "#475569", font: { size: 11 } } }
+      },
+      plugins: {
+        legend: { labels: { boxWidth: 12, font: { size: 11 } } }
+      }
+    }
   });
 }
-renderChecklist();
+
+function renderAll() {
+  const sc = computeScores();
+  document.getElementById("header-score").textContent = sc.total;
+  document.getElementById("nav-chal-count").textContent = `${sc.solvedMain}/8`;
+  document.getElementById("nav-bonus-count").textContent = `${sc.bonusSolved ? 1 : 0}/1`;
+  renderQCM();
+  renderChallenges();
+  updateScoreboardAndChart();
+}
+
+updateTimerUI();
+if (state.started) startCountdown();
+renderAll();
 </script>
 </body>
 </html>
